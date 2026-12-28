@@ -1,0 +1,16 @@
+{
+  "name": "GeoAtlas | اطلس تعاملی زمین",
+  "short_name": "GeoAtlas",
+  "description": "اطلس تعاملی جغرافیا با کرهٔ سه‌بعدی زمین و لایه‌های سیاسی، اقلیمی، پستی‌وبلندی، زیستگاه‌ها و شب.",
+  "lang": "fa",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f7f7f7",
+  "theme_color": "#05070a",
+  "icons": [
+    { "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }
+  ]
+}
