@@ -85,7 +85,6 @@
     { id: "l-tokyotower", cat: "landmark", fa: "برج توکیو", en: "Tokyo Tower", iso: "JP", famous: false },
     { id: "l-stbasil", cat: "landmark", fa: "کلیسای سنت باسیل", en: "St. Basil's Cathedral", iso: "RU", famous: false },
     { id: "l-bluemosque", cat: "landmark", fa: "مسجد سلطان احمد", en: "Blue Mosque", iso: "TR", famous: false },
-    { id: "l-domeofrock", cat: "landmark", fa: "قبه‌الصخره", en: "Dome of the Rock", iso: "IL", famous: true },
     { id: "l-kaaba", cat: "landmark", fa: "کعبه", en: "Kaaba", iso: "SA", famous: true },
     // دریاچه‌ها
     { id: "k-caspian", cat: "lake", fa: "دریای کاسپین", en: "Caspian Sea", iso: "IR", famous: true },
