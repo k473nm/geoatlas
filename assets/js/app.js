@@ -158,7 +158,7 @@
   var wikiCache = {};
   function wikiQuery(lang, title) {
     var api = "https://" + lang + ".wikipedia.org/w/api.php?action=query&format=json&origin=*&redirects=1" +
-      "&prop=extracts|pageimages&exintro=1&explaintext=1&piprop=thumbnail&pithumbsize=900&titles=" + encodeURIComponent(title);
+      "&prop=extracts|pageimages&exintro=1&explaintext=1&piprop=thumbnail&pithumbsize=1280&titles=" + encodeURIComponent(title);
     var ctrl = window.AbortController ? new AbortController() : null;
     var timer = setTimeout(function () { if (ctrl) { try { ctrl.abort(); } catch (e) {} } }, 7000);
     return fetch(api, ctrl ? { signal: ctrl.signal } : {}).then(function (r) {

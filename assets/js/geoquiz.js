@@ -124,8 +124,19 @@
     { id: "c-berlin", cat: "city", fa: "برلین", en: "Berlin", iso: "DE", famous: true }
   ];
 
-  var CAT_LABEL = { river: "رود", peak: "قله", landmark: "بنا/مکان", lake: "دریاچه", desert: "بیابان", city: "شهر" };
-  var CAT_EN = { river: "RIVER", peak: "PEAK", landmark: "LANDMARK", lake: "LAKE", desert: "DESERT", city: "CITY" };
+  var CAT_LABEL = { river: "رود", peak: "قله", landmark: "بنا/مکان", lake: "دریاچه", desert: "بیابان", city: "شهر", capital: "پایتخت" };
+  var CAT_EN = { river: "RIVER", peak: "PEAK", landmark: "LANDMARK", lake: "LAKE", desert: "DESERT", city: "CITY", capital: "CAPITAL" };
+
+  // پایتخت‌ها را از دادهٔ کشورها می‌سازیم (بسیاری سؤال بیشتر)
+  try {
+    var CREF = window.GEO_COUNTRIES || {};
+    Object.keys(CREF).forEach(function (iso) {
+      var c = CREF[iso];
+      if (c && c.cap && c.fa) {
+        ITEMS.push({ id: "cap-" + iso, cat: "capital", fa: c.cap, en: c.cap, iso: iso, famous: true });
+      }
+    });
+  } catch (e) {}
 
   /* ---------- رتبه‌ها ---------- */
   var RANKS = [
@@ -410,6 +421,7 @@
       G.correct++;
       G.streak++;
       if (G.streak > G.bestStreak) G.bestStreak = G.streak;
+      if (window.GeoSFX) window.GeoSFX.correct();
       var streakBonus = Math.min(G.streak - 1, 5) * lv.streakXP;
       var timeBonus = lv.time ? Math.round(lv.timeBonus * timeLeftFraction()) : 0;
       gained = lv.baseXP + streakBonus + timeBonus;
@@ -422,6 +434,7 @@
     } else {
       G.streak = 0;
       G.perfect = false;
+      if (window.GeoSFX) window.GeoSFX.wrong();
       store.totalQuestions += 1;
       saveStore();
     }
@@ -475,6 +488,10 @@
     renderXP();
     renderLevelTabs();
 
+    if (window.GeoSFX) {
+      if (acc === 100) { window.GeoSFX.victory(); window.GeoSFX.confetti(); }
+      else if (acc >= 75) window.GeoSFX.levelUp();
+    }
     var title = acc === 100 ? "بی‌نقص! همه را درست زدی." : (acc >= 75 ? "عالی بود!" : (acc >= 50 ? "خوب بود، نزدیک بودی." : "بد نبود؛ دوباره امتحان کن."));
     var next = LEVELS[LEVELS.indexOf(lv) + 1];
     var actions = '<button type="button" class="btn btn-primary btn-sm" id="gqAgain">بازی دوباره</button>';

@@ -233,7 +233,7 @@
     mode: 0, bordersOn: true, bordersAllowed: false,
     rotX: 26 * DEG, rotY: -(12 + 90) * DEG,
     velX: 0, velY: 0,
-    camDist: 3.3, zoom: 1, baseDist: 3.3, minZoom: 0.46, maxZoom: 1.32,
+    camDist: 3.3, zoom: 1, baseDist: 3.3, minZoom: 0.16, maxZoom: 1.32,
     detailMap: null, detailMix: 0, detailTarget: 0, detailReq: null, detailPending: false,
     detailToken: 0, detailCache: [], detailTex: null, detailFailUntil: 0, texAniso: 8,
     autoRotate: true, lastInteract: 0,
@@ -373,7 +373,7 @@
       vertexShader: GLOBE_VERT,
       fragmentShader: GLOBE_FRAG
     });
-    var globeMesh = new THREE.Mesh(new THREE.SphereGeometry(1, 160, 100), globeMat);
+    var globeMesh = new THREE.Mesh(new THREE.SphereGeometry(1, 256, 160), globeMat);
     group.add(globeMesh);
     state.globeMesh = globeMesh;
 
@@ -493,8 +493,10 @@
 
   function fetchDetail(latMin, latMax, lonMin, lonMax) {
     var latSpan = latMax - latMin, lonSpan = lonMax - lonMin;
-    var imgW = 1024;
-    var imgH = clamp(Math.round(imgW * latSpan / lonSpan), 256, 1536);
+    // هرچه نزدیک‌تر شوی، تصویر بزرگ‌تر و واضح‌تر درخواست می‌شود (حداکثر ۴۰۹۶ پیکسل)
+    var closeness = clamp(1 - state.zoom, 0, 1);
+    var imgW = closeness > 0.55 ? 4096 : (closeness > 0.3 ? 2048 : 1024);
+    var imgH = clamp(Math.round(imgW * latSpan / lonSpan), 256, 4096);
     lonSpan = latSpan * imgW / imgH;
     var clon = (lonMin + lonMax) / 2;
     lonMin = clon - lonSpan / 2; lonMax = clon + lonSpan / 2;
@@ -523,7 +525,7 @@
       tex.needsUpdate = true;
       var rect = [lonMin, latMin, lonMax, latMax];
       state.detailCache.unshift({ key: key, tex: tex, rect: rect });
-      while (state.detailCache.length > 4) {
+      while (state.detailCache.length > 5) {
         var old = state.detailCache.pop();
         if (old.tex !== state.detailTex) old.tex.dispose();
       }
@@ -542,7 +544,7 @@
 
   function updateDetail(now) {
     if (!state.uniforms || !state.ready) return;
-    var target = (state.mode === 0 && state.zoom < 0.94) ? 1 : 0;
+    var target = (state.mode === 0 && state.zoom < 0.98) ? 1 : 0;
     state.detailTarget = target;
     if (Math.abs(state.detailMix - target) > 0.002) {
       var diff = target - state.detailMix;
@@ -552,16 +554,16 @@
       state.dirty = true;
     }
     if (target === 0) return;
-    if (state.zoom > 0.86) return;
+    if (state.zoom > 0.92) return;
     if (state.detailPending || now < state.detailFailUntil) return;
-    if (now - state.lastInteract < 240) return;
+    if (now - state.lastInteract < 140) return;
     if (navigator.onLine === false) return;
     var c = viewCenterLL();
     var D = state.camDist;
     var tanY = Math.tan(38 * DEG / 2);
     var aspect = state.worldW / Math.max(1, state.worldH);
-    var latHalf = Math.atan(Math.max(0.01, (D - 1) * tanY)) / DEG * 1.18;
-    var lonHalf = Math.atan(Math.max(0.01, (D - 1) * tanY * aspect)) / DEG * 1.18;
+    var latHalf = Math.atan(Math.max(0.004, (D - 1) * tanY)) / DEG * 1.14;
+    var lonHalf = Math.atan(Math.max(0.004, (D - 1) * tanY * aspect)) / DEG * 1.14;
     var cosLat = Math.max(0.2, Math.cos(c.lat * DEG));
     lonHalf = Math.min(170, lonHalf / cosLat);
     latHalf = Math.min(80, latHalf);
@@ -570,13 +572,13 @@
     var lonMin = c.lon - lonHalf, lonMax = c.lon + lonHalf;
     if (lonMin < -180) { lonMin = -180; lonMax = Math.min(180, lonMin + lonHalf * 2); }
     if (lonMax > 180) { lonMax = 180; lonMin = Math.max(-180, lonMax - lonHalf * 2); }
-    var latSpan = Math.max(0.8, latMax - latMin);
+    var latSpan = Math.max(0.35, latMax - latMin);
     var last = state.detailReq;
     if (last) {
       var mLat = Math.abs((latMin + latMax) / 2 - (last.latMin + last.latMax) / 2) / last.latSpan;
       var mLon = Math.abs((lonMin + lonMax) / 2 - (last.lonMin + last.lonMax) / 2) / last.lonSpan;
       var ratio = last.latSpan / latSpan;
-      if (mLat < 0.2 && mLon < 0.2 && ratio > 0.8 && ratio < 1.28) return;
+      if (mLat < 0.14 && mLon < 0.14 && ratio > 0.84 && ratio < 1.2) return;
     }
     fetchDetail(latMin, latMax, lonMin, lonMax);
   }
