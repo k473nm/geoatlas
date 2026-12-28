@@ -1,5 +1,5 @@
 /* GeoAtlas — Service Worker (کش پوستهٔ برنامه + آفلاین) */
-const CACHE_NAME = "geoatlas-shell-v6";
+const CACHE_NAME = "geoatlas-shell-v7";
 const RUNTIME = "geoatlas-runtime-v1";
 const SHELL = [
   "./",
@@ -13,7 +13,7 @@ const SHELL = [
   "assets/js/globe.js?v=5",
   "assets/js/app.js?v=5",
   "assets/js/game.js?v=3",
-  "assets/js/geoquiz.js?v=2",
+  "assets/js/geoquiz.js?v=3",
   "assets/js/sfx.js?v=1",
   "assets/vendor/three.min.js",
   "assets/vendor/topojson-client.min.js",

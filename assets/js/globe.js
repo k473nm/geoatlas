@@ -239,7 +239,7 @@
     autoRotate: true, lastInteract: 0,
     anim: null, dragging: false, pointers: {}, pinchStart: 0, pinchZoom0: 1,
     moved: 0, downTime: 0, lastDX: 0, lastDY: 0, lastMoveTime: 0,
-    features: [], pins: [], worldW: 1, worldH: 1,
+    features: [], pins: [], labels: [], labelsOn: true, labelContainer: null, worldW: 1, worldH: 1,
     raycaster: null, ndc: null,
     selected: null, hovered: null,
     hoverTick: 0, dirty: true, ready: false, destroyed: false, raf: 0,
@@ -437,6 +437,43 @@
 
     // pins
     state.pins = (global.GEO_DATA && global.GEO_DATA.PINS) ? global.GEO_DATA.PINS.slice() : [];
+
+    // ظرف برچسب‌ها
+    if (!state.labelContainer && state.stage) {
+      var lc = document.createElement("div");
+      lc.className = "globe-labels";
+      lc.setAttribute("aria-hidden", "true");
+      state.stage.appendChild(lc);
+      state.labelContainer = lc;
+    }
+    // ساخت برچسب‌ها
+    state.labels = [];
+    if (state.labelContainer) {
+      state.labelContainer.innerHTML = "";
+      function addLabel(fa, en, lat, lon, type) {
+        if (!fa || lat == null || lon == null) return;
+        var el = document.createElement("div");
+        el.className = "globe-label globe-label--" + type;
+        el.textContent = fa;
+        state.labelContainer.appendChild(el);
+        state.labels.push({ fa: fa, en: en || "", lat: lat, lon: lon, type: type, el: el });
+      }
+      var pins = (global.GEO_DATA && global.GEO_DATA.PINS) ? global.GEO_DATA.PINS : [];
+      pins.forEach(function (p) { addLabel(p.fa, p.en, p.lat, p.lon, "natural"); });
+      var cfa = (global.GEO_DATA && global.GEO_DATA.COUNTRY_FA) ? global.GEO_DATA.COUNTRY_FA : {};
+      state.features.forEach(function (f) {
+        addLabel(cfa[f.name] || f.name, f.name, f.center.lat, f.center.lon, "country");
+      });
+      var CREF = global.GEO_COUNTRIES || {};
+      Object.keys(CREF).forEach(function (iso) {
+        var c = CREF[iso];
+        if (c && c.cap && c.lat != null && c.lon != null) {
+          addLabel(c.cap, c.capEn || c.cap, c.lat, c.lon, "capital");
+        }
+      });
+      var cities = (global.GEO_DATA && global.GEO_DATA.CITIES) ? global.GEO_DATA.CITIES : [];
+      cities.forEach(function (ci) { addLabel(ci.fa, ci.en, ci.lat, ci.lon, "city"); });
+    }
 
     state.dirty = true;
   }
@@ -924,9 +961,42 @@
 
     updateDetail(now);
 
+    state.globeGroup.rotation.x = state.rotX;
+    state.globeGroup.rotation.y = state.rotY;
+    if (state.labelContainer) state.globeGroup.updateMatrixWorld();
+    if (state.labelsOn && state.labelContainer && state.labels.length) {
+      var _w = state.worldW, _h = state.worldH;
+      var _cam = state.camera;
+      function _labVisible(type, zoom) {
+        if (type === "natural") return zoom < 1.15;
+        if (type === "country") return zoom < 0.82;
+        if (type === "capital") return zoom < 0.62;
+        if (type === "city") return zoom < 0.48;
+        return true;
+      }
+      for (var li = 0; li < state.labels.length; li++) {
+        var L = state.labels[li];
+        var show = _labVisible(L.type, state.zoom);
+        if (show) {
+          var pw = latLonToVec3(L.lat, L.lon, 1.012).clone();
+          pw.applyMatrix4(state.globeGroup.matrixWorld);
+          if (pw.dot(_cam.position) <= 0) { L.el.style.display = "none"; continue; }
+          var vv = pw.clone();
+          vv.project(_cam);
+          if (vv.z <= 1 && vv.z >= -1) {
+            var sx = (vv.x * 0.5 + 0.5) * _w;
+            var sy = (-vv.y * 0.5 + 0.5) * _h;
+            if (sx >= -30 && sx <= _w + 30 && sy >= -15 && sy <= _h + 15) {
+              L.el.style.transform = "translate(" + sx.toFixed(1) + "px," + sy.toFixed(1) + "px) translate(-50%,-50%)";
+              L.el.style.display = "";
+              continue;
+            }
+          }
+        }
+        L.el.style.display = "none";
+      }
+    }
     if (needs || state.dirty) {
-      state.globeGroup.rotation.x = state.rotX;
-      state.globeGroup.rotation.y = state.rotY;
       if (state.marker && state.marker.visible) state.marker.scale.setScalar(clamp(state.camDist * 0.5, 0.4, 1));
       state.renderer.render(state.scene, state.camera);
       state.dirty = false;
@@ -992,6 +1062,8 @@
     cancelAnimationFrame(state.raf);
     if (state._ro) state._ro.disconnect();
     if (state._onResize) window.removeEventListener("resize", state._onResize);
+    if (state.labelContainer && state.labelContainer.parentNode) state.labelContainer.parentNode.removeChild(state.labelContainer);
+    state.labelContainer = null;
   }
 
   global.GeoGlobe = {
@@ -1007,6 +1079,8 @@
     getCountryGeo: getCountryGeo,
     selectPin: selectPin,
     clearSelection: function () { clearHighlight(); state.dirty = true; },
-    getLayerMode: function () { return state.mode; }
+    getLayerMode: function () { return state.mode; },
+    setLabels: function (on) { state.labelsOn = !!on; state.dirty = true; if (state.labelContainer) state.labelContainer.style.display = state.labelsOn ? "" : "none"; },
+    isLabelsOn: function () { return state.labelsOn; }
   };
 })(window);

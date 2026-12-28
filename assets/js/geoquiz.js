@@ -121,11 +121,13 @@
     { id: "c-cairo", cat: "city", fa: "قاهره", en: "Cairo", iso: "EG", famous: true },
     { id: "c-tehran", cat: "city", fa: "تهران", en: "Tehran", iso: "IR", famous: true },
     { id: "c-moscow", cat: "city", fa: "مسکو", en: "Moscow", iso: "RU", famous: true },
-    { id: "c-berlin", cat: "city", fa: "برلین", en: "Berlin", iso: "DE", famous: true }
+    { id: "c-berlin", cat: "city", fa: "برلین", en: "Berlin", iso: "DE", famous: true },
+    { id: "n-reef", cat: "natural", fa: "دیوارهٔ بزرگ مرجانی", en: "Great Barrier Reef", iso: "AU", famous: true },
+    { id: "n-amazonforest", cat: "natural", fa: "جنگل آمازون", en: "Amazon Rainforest", iso: "BR", famous: true }
   ];
 
-  var CAT_LABEL = { river: "رود", peak: "قله", landmark: "بنا/مکان", lake: "دریاچه", desert: "بیابان", city: "شهر", capital: "پایتخت" };
-  var CAT_EN = { river: "RIVER", peak: "PEAK", landmark: "LANDMARK", lake: "LAKE", desert: "DESERT", city: "CITY", capital: "CAPITAL" };
+  var CAT_LABEL = { river: "رود", peak: "قله", landmark: "بنا/مکان", lake: "دریاچه", desert: "بیابان", city: "شهر", capital: "پایتخت", natural: "مکان طبیعی" };
+  var CAT_EN = { river: "RIVER", peak: "PEAK", landmark: "LANDMARK", lake: "LAKE", desert: "DESERT", city: "CITY", capital: "CAPITAL", natural: "NATURE" };
 
   // پایتخت‌ها را از دادهٔ کشورها می‌سازیم (بسیاری سؤال بیشتر)
   try {
@@ -133,10 +135,20 @@
     Object.keys(CREF).forEach(function (iso) {
       var c = CREF[iso];
       if (c && c.cap && c.fa) {
-        ITEMS.push({ id: "cap-" + iso, cat: "capital", fa: c.cap, en: c.cap, iso: iso, famous: true });
+        ITEMS.push({ id: "cap-" + iso, cat: "capital", fa: c.cap, en: c.capEn || c.cap, iso: iso, famous: true });
       }
     });
   } catch (e) {}
+
+  /* ---------- پیش‌محاسبهٔ مجموعه‌ها ---------- */
+  var ITEMS_BY_CAT = {};
+  var FAMOUS_ITEMS = [];
+  var RARE_ITEMS = [];
+  ITEMS.forEach(function (it) {
+    if (!ITEMS_BY_CAT[it.cat]) ITEMS_BY_CAT[it.cat] = [];
+    ITEMS_BY_CAT[it.cat].push(it);
+    if (it.famous) FAMOUS_ITEMS.push(it); else RARE_ITEMS.push(it);
+  });
 
   /* ---------- رتبه‌ها ---------- */
   var RANKS = [
@@ -153,17 +165,17 @@
     {
       key: "easy", fa: "ساده", en: "EASY", icon: "●", count: 10, time: 0, baseXP: 10, streakXP: 2, timeBonus: 0,
       desc: "۱۰ ویژگی معروف جغرافیایی (اورست، نیل، تاج محل و…)، چهار گزینه و بدون زمان.",
-      pool: "easy", reverse: false
+      pool: "famous", reverse: false, reverseEvery: 0
     },
     {
       key: "hard", fa: "سخت", en: "HARD", icon: "◆", count: 12, time: 15, baseXP: 20, streakXP: 3, timeBonus: 10,
-      desc: "همهٔ ویژگی‌ها با گزینه‌های هم‌قاره؛ برای هر سؤال ۱۵ ثانیه وقت داری.",
-      pool: "all", reverse: false
+      desc: "همهٔ ویژگی‌ها با گزینه‌های هم‌قاره و سؤال‌های دوطرفه؛ برای هر سؤال ۱۵ ثانیه وقت داری.",
+      pool: "all", reverse: false, reverseEvery: 2
     },
     {
       key: "adv", fa: "پیشرفته", en: "EXPERT", icon: "★", count: 15, time: 10, baseXP: 30, streakXP: 4, timeBonus: 15,
-      desc: "ویژگی‌های کمتر شناخته‌شده و سؤال‌های ترکیبی «X در کدام کشور است؟» و «کدام ویژگی در کشور X است؟»؛ فقط ۱۰ ثانیه.",
-      pool: "rare", reverse: true
+      desc: "ویژگی‌های کمتر شناخته‌شده، پایتخت‌ها و سؤال‌های ترکیبی «X در کدام کشور است؟» و «کدام ویژگی در کشور X است؟»؛ فقط ۱۰ ثانیه.",
+      pool: "mixed", reverse: false, reverseEvery: 1
     }
   ];
 
@@ -270,7 +282,7 @@
           "<span><b>۴</b> گزینه</span>" +
           "<span>" + (lv.time ? "زمان: <b>" + fa(lv.time) + "</b> ثانیه" : "بدون زمان") + "</span>" +
           "<span>اکس‌پی هر پاسخ درست: <b>" + fa(lv.baseXP) + "+</b></span>" +
-          (lv.reverse ? "<span>سؤال‌های ترکیبی</span>" : "") +
+          (lv.key !== "easy" ? "<span>سؤال‌های ترکیبی</span>" : "") +
         "</div>" +
         (b ? '<p style="font-size:.8rem;color:var(--muted)">بهترین رکورد تو در این سطح: ' + fa(b.correct) + " از " + fa(lv.count) + " · " + fa(b.xp) + " اکس‌پی</p>" : "") +
         '<button type="button" class="btn btn-primary" id="gqStartBtn">شروع بازی</button>' +
@@ -279,30 +291,52 @@
   }
 
   /* ---------- ساخت سؤال‌ها ---------- */
+  var distractorCache = {};
   function countryDistractors(targetIso) {
+    var key = "c:" + targetIso;
+    if (distractorCache[key]) return distractorCache[key].slice();
     var t = C[targetIso];
     var others = ALL.filter(function (iso) { return iso !== targetIso; });
-    var sameCont = others.filter(function (iso) { return t && C[iso].cont === t.cont; });
+    var sameCont = (t && t.cont) ? others.filter(function (iso) { return C[iso] && C[iso].cont === t.cont; }) : [];
     var pool = sameCont.length >= 3 ? sameCont : others;
-    return sample(pool, 3);
+    var res = sample(pool, 3);
+    distractorCache[key] = res.slice();
+    return res;
   }
 
   function itemDistractors(target) {
-    var sameCat = ITEMS.filter(function (x) { return x.cat === target.cat && x.iso !== target.iso; });
-    var pool = sameCat.length >= 3 ? sameCat : ITEMS.filter(function (x) { return x.iso !== target.iso; });
-    return sample(pool, 3);
+    var key = "i:" + target.id;
+    if (distractorCache[key]) return distractorCache[key].slice();
+    var sameCat = ITEMS.filter(function (x) { return x.cat === target.cat && x.id !== target.id && x.iso !== target.iso; });
+    var pool = sameCat.length >= 3 ? sameCat : ITEMS.filter(function (x) { return x.id !== target.id && x.iso !== target.iso; });
+    var res = sample(pool, 3);
+    distractorCache[key] = res.slice();
+    return res;
   }
 
   function itemLabel(it) { return CAT_LABEL[it.cat] + " «" + it.fa + "»"; }
 
+  function poolFor(lv) {
+    if (lv.pool === "famous") return FAMOUS_ITEMS.slice();
+    if (lv.pool === "mixed") {
+      var mix = RARE_ITEMS.slice();
+      var caps = ITEMS_BY_CAT.capital || [];
+      mix = mix.concat(sample(caps, Math.min(8, caps.length)));
+      if (mix.length < lv.count * 2) mix = mix.concat(sample(FAMOUS_ITEMS, lv.count));
+      return mix;
+    }
+    return ITEMS.slice();
+  }
   function buildQuestions(lv) {
-    var pool;
-    if (lv.pool === "easy") pool = ITEMS.filter(function (i) { return i.famous; });
-    else if (lv.pool === "rare") pool = ITEMS.filter(function (i) { return !i.famous; });
-    else pool = ITEMS.slice();
+    var pool = poolFor(lv);
+    var seen = {};
+    pool = pool.filter(function (it) { if (seen[it.id]) return false; seen[it.id] = true; return true; });
     var picks = sample(pool, Math.min(lv.count, pool.length));
     return picks.map(function (item, idx) {
-      var reverse = !!lv.reverse && idx % 2 === 1;
+      var reverse = false;
+      if (lv.key === "easy") reverse = false;
+      else if (lv.key === "hard") reverse = (idx % 2 === 1);
+      else if (lv.key === "adv") reverse = (idx % 2 === 1) || (idx % 3 === 0);
       if (reverse) {
         var dists = itemDistractors(item);
         var opts = shuffle([item].concat(dists)).map(function (it) {

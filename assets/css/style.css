@@ -499,3 +499,12 @@ html[data-theme="dark"] .about-box{border:1px solid var(--hard)}
   .sheet,.modal-box,.g-visual img{animation:none}
   .confetti{display:none}
 }
+
+/* برچسب‌های روی کره */
+.globe-labels{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:6}
+.globe-label{position:absolute;top:0;left:0;font-family:Vazirmatn,sans-serif;font-size:11px;font-weight:600;color:#eaf2ff;text-shadow:0 1px 2px rgba(0,0,0,.85),0 0 6px rgba(0,0,0,.6);white-space:nowrap;transform:translate(-50%,-50%);opacity:.92;transition:opacity .15s}
+.globe-label--country{font-size:12px;font-weight:700;color:#fff}
+.globe-label--capital{color:#7fe7ff;font-size:10.5px}
+.globe-label--city{color:#ffd37a;font-size:10px}
+.globe-label--natural{color:#9cffb0;font-size:10.5px;font-style:italic}
+@media(prefers-reduced-motion:reduce){.globe-label{transition:none}}

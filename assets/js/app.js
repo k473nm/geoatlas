@@ -574,7 +574,7 @@
   }
 
   /* ---------- کنترل‌های کره ---------- */
-  var btnRotate = $("#btnRotate"), btnReset = $("#btnReset"), btnZoomIn = $("#btnZoomIn"), btnZoomOut = $("#btnZoomOut");
+  var btnRotate = $("#btnRotate"), btnReset = $("#btnReset"), btnZoomIn = $("#btnZoomIn"), btnZoomOut = $("#btnZoomOut"), btnLabels = $("#btnLabels");
 
   btnRotate.addEventListener("click", function () {
     state.autoRotate = !state.autoRotate;
@@ -595,6 +595,20 @@
   });
   btnZoomIn.addEventListener("click", function () { if (state.globeReady) window.GeoGlobe.zoomBy(0.78); });
   btnZoomOut.addEventListener("click", function () { if (state.globeReady) window.GeoGlobe.zoomBy(1.22); });
+  if (btnLabels) btnLabels.addEventListener("click", function () {
+    if (!state.globeReady) return;
+    var on = !(window.GeoGlobe.isLabelsOn && window.GeoGlobe.isLabelsOn());
+    if (window.GeoGlobe.setLabels) window.GeoGlobe.setLabels(on);
+    btnLabels.classList.toggle("is-on", on);
+    btnLabels.setAttribute("aria-pressed", on ? "true" : "false");
+  });
+  if (btnLabels) btnLabels.addEventListener("click", function () {
+    if (!state.globeReady) return;
+    var on = !(window.GeoGlobe.isLabelsOn && window.GeoGlobe.isLabelsOn());
+    if (window.GeoGlobe.setLabels) window.GeoGlobe.setLabels(on);
+    btnLabels.classList.toggle("is-on", on);
+    btnLabels.setAttribute("aria-pressed", on ? "true" : "false");
+  });
 
   /* ---------- رکوردها ---------- */
   var recordTabs = $("#recordTabs"), recordList = $("#recordList");

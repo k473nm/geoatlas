@@ -385,11 +385,69 @@
     }
   ];
 
+  /* ---------- شهرهای مهم ---------- */
+  var CITIES = [
+    { fa: "تهران", en: "Tehran", lat: 35.69, lon: 51.39 },
+    { fa: "مشهد", en: "Mashhad", lat: 36.26, lon: 59.62 },
+    { fa: "اصفهان", en: "Isfahan", lat: 32.65, lon: 51.67 },
+    { fa: "شیراز", en: "Shiraz", lat: 29.59, lon: 52.58 },
+    { fa: "تبریز", en: "Tabriz", lat: 38.08, lon: 46.30 },
+    { fa: "پاریس", en: "Paris", lat: 48.86, lon: 2.35 },
+    { fa: "لندن", en: "London", lat: 51.51, lon: -0.13 },
+    { fa: "نیویورک", en: "New York", lat: 40.71, lon: -74.01 },
+    { fa: "توکیو", en: "Tokyo", lat: 35.68, lon: 139.69 },
+    { fa: "پکن", en: "Beijing", lat: 39.90, lon: 116.40 },
+    { fa: "دهلی", en: "Delhi", lat: 28.61, lon: 77.21 },
+    { fa: "مومبای", en: "Mumbai", lat: 19.08, lon: 72.88 },
+    { fa: "شانگهای", en: "Shanghai", lat: 31.23, lon: 121.47 },
+    { fa: "دبی", en: "Dubai", lat: 25.20, lon: 55.27 },
+    { fa: "استانبول", en: "Istanbul", lat: 41.01, lon: 28.98 },
+    { fa: "قاهره", en: "Cairo", lat: 30.04, lon: 31.24 },
+    { fa: "مسکو", en: "Moscow", lat: 55.76, lon: 37.62 },
+    { fa: "برلین", en: "Berlin", lat: 52.52, lon: 13.40 },
+    { fa: "رم", en: "Rome", lat: 41.90, lon: 12.50 },
+    { fa: "مادرید", en: "Madrid", lat: 40.42, lon: -3.70 },
+    { fa: "بارسلونا", en: "Barcelona", lat: 41.39, lon: 2.17 },
+    { fa: "ریو دو ژانیرو", en: "Rio de Janeiro", lat: -22.91, lon: -43.17 },
+    { fa: "سائوپائولو", en: "Sao Paulo", lat: -23.55, lon: -46.63 },
+    { fa: "بوئنوس آیرس", en: "Buenos Aires", lat: -34.60, lon: -58.38 },
+    { fa: "مکزیکوسیتی", en: "Mexico City", lat: 19.43, lon: -99.13 },
+    { fa: "لس‌آنجلس", en: "Los Angeles", lat: 34.05, lon: -118.24 },
+    { fa: "شیکاگو", en: "Chicago", lat: 41.88, lon: -87.63 },
+    { fa: "تورنتو", en: "Toronto", lat: 43.65, lon: -79.38 },
+    { fa: "سیدنی", en: "Sydney", lat: -33.87, lon: 151.21 },
+    { fa: "ملبورن", en: "Melbourne", lat: -37.81, lon: 144.96 },
+    { fa: "توکیو", en: "Tokyo", lat: 35.68, lon: 139.69 },
+    { fa: "سئول", en: "Seoul", lat: 37.57, lon: 126.98 },
+    { fa: "بانکوک", en: "Bangkok", lat: 13.76, lon: 100.50 },
+    { fa: "سنگاپور", en: "Singapore", lat: 1.35, lon: 103.82 },
+    { fa: "جاکارتا", en: "Jakarta", lat: -6.21, lon: 106.85 },
+    { fa: "مانیل", en: "Manila", lat: 14.60, lon: 120.98 },
+    { fa: "هانوی", en: "Hanoi", lat: 21.03, lon: 105.85 },
+    { fa: "کوالالامپور", en: "Kuala Lumpur", lat: 3.14, lon: 101.69 },
+    { fa: "پکن", en: "Beijing", lat: 39.90, lon: 116.40 },
+    { fa: "شانگهای", en: "Shanghai", lat: 31.23, lon: 121.47 },
+    { fa: "هنگ‌کنگ", en: "Hong Kong", lat: 22.32, lon: 114.17 },
+    { fa: "تایپه", en: "Taipei", lat: 25.03, lon: 121.57 },
+    { fa: "نایروبی", en: "Nairobi", lat: -1.29, lon: 36.82 },
+    { fa: "ژوهانسبورگ", en: "Johannesburg", lat: -26.20, lon: 28.05 },
+    { fa: "قاهره", en: "Cairo", lat: 30.04, lon: 31.24 },
+    { fa: "کیپ‌تاون", en: "Cape Town", lat: -33.93, lon: 18.42 },
+    { fa: "لاگوس", en: "Lagos", lat: 6.52, lon: 3.38 },
+    { fa: "کازابلانکا", en: "Casablanca", lat: 33.57, lon: -7.59 },
+    { fa: "آتن", en: "Athens", lat: 37.98, lon: 23.73 },
+    { fa: "وین", en: "Vienna", lat: 48.21, lon: 16.37 },
+    { fa: "ورشو", en: "Warsaw", lat: 52.23, lon: 21.01 },
+    { fa: "پراگ", en: "Prague", lat: 50.08, lon: 14.44 },
+    { fa: "بوداپست", en: "Budapest", lat: 47.50, lon: 19.04 }
+  ];
+
   global.GEO_DATA = {
     COUNTRY_FA: COUNTRY_FA,
     LAYERS: LAYERS,
     LAYER_ORDER: LAYER_ORDER,
     PINS: PINS,
-    RECORD_TABS: RECORD_TABS
+    RECORD_TABS: RECORD_TABS,
+    CITIES: CITIES
   };
 })(typeof window !== "undefined" ? window : this);
