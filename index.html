@@ -47,6 +47,7 @@
       <a href="#maps">نقشه‌ها</a>
       <a href="#flags">دانشنامهٔ پرچم</a>
       <a href="#game">بازی پرچم</a>
+      <a href="#geoquiz">بازی جغرافیا</a>
       <a href="#records">رکوردها</a>
       <a href="#guide">راهنما</a>
     </nav>
@@ -66,6 +67,7 @@
       <div class="hero-actions">
         <a class="btn btn-primary" href="#globe">چرخاندن کرهٔ زمین</a>
         <a class="btn btn-ghost" href="#game">بازی پرچم‌یاب</a>
+        <a class="btn btn-ghost" href="#geoquiz">بازی جغرافیا</a>
       </div>
       <ul class="hero-stats">
         <li><b>۶</b><span>لایهٔ نقشه</span></li>
@@ -238,10 +240,35 @@
     </div>
   </section>
 
+  <section class="section section-line" id="geoquiz">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="mono section-no">05 / GEO QUIZ</span>
+        <h2>بازی جغرافیا</h2>
+        <p>ویژگی‌های جغرافیایی را ببین و کشورشان را از میان چهار گزینه پیدا کن: رودها، قله‌ها، بناهای معروف، دریاچه‌ها، بیابان‌ها و شهرها. هر پاسخ درست اکس‌پی می‌دهد؛ در سطح پیشرفته سؤال‌ها ترکیبی می‌شوند.</p>
+      </div>
+      <div class="game-layout">
+        <aside class="xp-card" id="gqXpCard" aria-label="کارنامهٔ بازیکن جغرافیا">
+          <div class="xp-top"><span class="mono">GEOQUIZ // PROFILE</span><span class="mono" id="gqXpRankIcon">🧭</span></div>
+          <div class="xp-rank" id="gqXpRank">تازه‌کار<small dir="ltr">ROOKIE</small></div>
+          <div class="xp-num" id="gqXpNum">0 XP</div>
+          <div class="xp-bar" role="progressbar" aria-label="پیشرفت اکس‌پی" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="gqXpBar"><i></i></div>
+          <p class="xp-next" id="gqXpNext"></p>
+          <div class="xp-stats" id="gqXpStats"></div>
+          <p class="xp-note">اکس‌پی، رتبه و رکوردها در همین مرورگر ذخیره می‌شوند.</p>
+        </aside>
+        <div class="game-board" id="gqGameBoard">
+          <div class="level-tabs" id="gqLevelTabs" role="tablist" aria-label="سطح بازی جغرافیا"></div>
+          <div class="g-main" id="gqGameArea"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <section class="section section-line" id="records">
     <div class="wrap">
       <div class="section-head">
-        <span class="mono section-no">05 / RECORDS</span>
+        <span class="mono section-no">06 / RECORDS</span>
         <h2>رکوردهای جغرافیایی</h2>
         <p>روی هر رکورد بزن تا کرهٔ زمین به همان نقطه پرواز کند.</p>
       </div>
@@ -253,7 +280,7 @@
   <section class="section section-line" id="guide">
     <div class="wrap">
       <div class="section-head">
-        <span class="mono section-no">06 / GUIDE</span>
+        <span class="mono section-no">07 / GUIDE</span>
         <h2>راهنمای کاوش</h2>
         <p>در چند ثانیه یاد بگیر چطور از GeoAtlas استفاده کنی.</p>
       </div>
@@ -318,5 +345,6 @@
 <script src="assets/js/globe.js?v=4"></script>
 <script src="assets/js/app.js?v=4"></script>
 <script src="assets/js/game.js?v=2"></script>
+<script src="assets/js/geoquiz.js?v=1"></script>
 </body>
 </html>
