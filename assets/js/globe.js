@@ -83,6 +83,9 @@
     "uniform sampler2D darkMap;",
     "uniform sampler2D topoMap;",
     "uniform sampler2D waterMap;",
+    "uniform sampler2D detailMap;",
+    "uniform vec4 detailRect;",
+    "uniform float detailMix;",
     "uniform int mode;",
     "uniform vec3 lightDir;",
     "varying vec2 vUv;",
@@ -108,6 +111,14 @@
     "  vec3 col = vec3(0.0);",
     "  if(mode == 0){",
     "    col = texture2D(dayMap, vUv).rgb * shade;",
+    "    if(detailMix > 0.002){",
+    "      float dnX = (lonDeg - detailRect.x) / max(detailRect.y - detailRect.x, 0.0001);",
+    "      float dnY = (latDeg - detailRect.z) / max(detailRect.w - detailRect.z, 0.0001);",
+    "      float inside = step(0.0, dnX) * step(dnX, 1.0) * step(0.0, dnY) * step(dnY, 1.0);",
+    "      float edge = smoothstep(0.0, 0.08, dnX) * smoothstep(1.0, 0.92, dnX) * smoothstep(0.0, 0.08, dnY) * smoothstep(1.0, 0.92, dnY);",
+    "      vec3 dcol = texture2D(detailMap, vec2(dnX, dnY)).rgb * (0.9 + 0.16 * diff);",
+    "      col = mix(col, dcol, inside * edge * detailMix);",
+    "    }",
     "  } else if(mode == 5){",
     "    vec3 n = texture2D(nightMap, vUv).rgb;",
     "    col = n * 1.2 + vec3(0.006, 0.010, 0.020);",
@@ -222,7 +233,9 @@
     mode: 0, bordersOn: true, bordersAllowed: false,
     rotX: 26 * DEG, rotY: -(12 + 90) * DEG,
     velX: 0, velY: 0,
-    camDist: 3.3, zoom: 1, baseDist: 3.3, minZoom: 0.56, maxZoom: 1.5,
+    camDist: 3.3, zoom: 1, baseDist: 3.3, minZoom: 0.46, maxZoom: 1.32,
+    detailMap: null, detailMix: 0, detailTarget: 0, detailReq: null, detailPending: false,
+    detailToken: 0, detailCache: [], detailTex: null, detailFailUntil: 0, texAniso: 8,
     autoRotate: true, lastInteract: 0,
     anim: null, dragging: false, pointers: {}, pinchStart: 0, pinchZoom0: 1,
     moved: 0, downTime: 0, lastDX: 0, lastDY: 0, lastMoveTime: 0,
@@ -247,7 +260,7 @@
         tex.wrapT = THREE.ClampToEdgeWrapping;
         tex.minFilter = THREE.LinearMipmapLinearFilter;
         tex.magFilter = THREE.LinearFilter;
-        tex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+        tex.anisotropy = Math.min(16, renderer.capabilities.getMaxAnisotropy());
         resolve(tex);
       }, undefined, function () { reject(new Error("texture " + url)); });
     });
@@ -271,7 +284,7 @@
     feats.forEach(function (f) {
       if (!f.geometry) return;
       var polys = f.geometry.type === "Polygon" ? [f.geometry.coordinates] : f.geometry.coordinates;
-      var best = null, bestArea = -1;
+      var best = null, bestArea = -1, bestBBox = null;
       polys.forEach(function (poly) {
         var outer = poly[0];
         var lonMin = 999, lonMax = -999, latMin = 999, latMax = -999;
@@ -280,7 +293,10 @@
           latMin = Math.min(latMin, p[1]); latMax = Math.max(latMax, p[1]);
         });
         var area = (lonMax - lonMin) * (latMax - latMin);
-        if (area > bestArea) { bestArea = area; best = poly; }
+        if (area > bestArea) {
+          bestArea = area; best = poly;
+          bestBBox = { minLon: lonMin, maxLon: lonMax, minLat: latMin, maxLat: latMax };
+        }
         poly.forEach(function (ring) {
           for (var i = 0; i < ring.length - 1; i++) {
             var p1 = ring[i], p2 = ring[i + 1];
@@ -295,7 +311,8 @@
       list.push({
         name: f.properties.name,
         polygons: polys,
-        center: c
+        center: c,
+        bbox: bestBBox
       });
     });
 
@@ -330,7 +347,7 @@
     var scene = new THREE.Scene();
     state.scene = scene;
 
-    var camera = new THREE.PerspectiveCamera(38, 1, 0.1, 120);
+    var camera = new THREE.PerspectiveCamera(38, 1, 0.05, 160);
     camera.position.set(0, 0, 3.3);
     state.camera = camera;
 
@@ -345,6 +362,9 @@
       darkMap: { value: textures.dark },
       topoMap: { value: textures.topo },
       waterMap: { value: textures.water },
+      detailMap: { value: null },
+      detailRect: { value: new THREE.Vector4(0, 1, 0, 1) },
+      detailMix: { value: 0 },
       mode: { value: 0 },
       lightDir: { value: new THREE.Vector3(0.62, 0.4, 0.68).normalize() }
     };
@@ -353,7 +373,7 @@
       vertexShader: GLOBE_VERT,
       fragmentShader: GLOBE_FRAG
     });
-    var globeMesh = new THREE.Mesh(new THREE.SphereGeometry(1, 128, 84), globeMat);
+    var globeMesh = new THREE.Mesh(new THREE.SphereGeometry(1, 160, 100), globeMat);
     group.add(globeMesh);
     state.globeMesh = globeMesh;
 
@@ -427,15 +447,15 @@
     var w = state.stage.clientWidth, h = state.stage.clientHeight;
     if (!w || !h) return;
     state.worldW = w; state.worldH = h;
-    state.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    state.renderer.setPixelRatio(Math.min(2, Math.max(1.5, window.devicePixelRatio || 1)));
     state.renderer.setSize(w, h, false);
     state.camera.aspect = w / h;
     state.camera.updateProjectionMatrix();
     var aspect = w / h;
     var halfTan = Math.tan(38 * DEG / 2);
-    var base = Math.max(2.72, 1.06 / (halfTan * aspect));
-    if (aspect < 1) base = Math.max(base, 1.06 / (halfTan * Math.max(aspect, 0.62)) * 0.98);
-    state.baseDist = clamp(base, 2.6, 5.8);
+    var base = Math.max(2.62, 1.04 / (halfTan * aspect));
+    if (aspect < 1) base = Math.max(base, 1.04 / (halfTan * Math.max(aspect, 0.62)) * 0.98);
+    state.baseDist = clamp(base, 2.5, 5.6);
     state.dirty = true;
   }
 
@@ -452,7 +472,113 @@
     var layerDef = global.GEO_DATA && global.GEO_DATA.LAYERS[key];
     state.bordersAllowed = !!(layerDef && layerDef.borders);
     updateBorders();
+    if (state.mode !== 0 && state.uniforms) state.uniforms.detailMix.value = 0;
     state.dirty = true;
+  }
+
+  /* ---------- تصویر ماهواره‌ای دقیق هنگام بزرگ‌نمایی (حالت طبیعی) ---------- */
+  function viewCenterLL() {
+    var q = new THREE.Quaternion().setFromEuler(new THREE.Euler(state.rotX, state.rotY, 0, "XYZ"));
+    var v = new THREE.Vector3(0, 0, 1).applyQuaternion(q.invert());
+    return vec3ToLatLon(v);
+  }
+
+  function applyDetailTex(tex, rect) {
+    if (!state.uniforms) return;
+    state.detailTex = tex;
+    state.uniforms.detailMap.value = tex;
+    state.uniforms.detailRect.value.set(rect[0], rect[2], rect[1], rect[3]);
+    state.dirty = true;
+  }
+
+  function fetchDetail(latMin, latMax, lonMin, lonMax) {
+    var latSpan = latMax - latMin, lonSpan = lonMax - lonMin;
+    var imgW = 1024;
+    var imgH = clamp(Math.round(imgW * latSpan / lonSpan), 256, 1536);
+    lonSpan = latSpan * imgW / imgH;
+    var clon = (lonMin + lonMax) / 2;
+    lonMin = clon - lonSpan / 2; lonMax = clon + lonSpan / 2;
+    if (lonMin < -180) { lonMin = -180; lonMax = lonMin + lonSpan; }
+    if (lonMax > 180) { lonMax = 180; lonMin = lonMax - lonSpan; }
+    var key = [lonMin, latMin, lonMax, latMax].map(function (v) { return v.toFixed(3); }).join(",");
+    state.detailReq = { latMin: latMin, latMax: latMax, lonMin: lonMin, lonMax: lonMax, latSpan: latSpan, lonSpan: lonSpan, key: key };
+    for (var i = 0; i < state.detailCache.length; i++) {
+      if (state.detailCache[i].key === key) { applyDetailTex(state.detailCache[i].tex, state.detailCache[i].rect); return; }
+    }
+    var token = ++state.detailToken;
+    state.detailPending = true;
+    var img = new Image();
+    img.crossOrigin = "anonymous";
+    img.decoding = "async";
+    img.onload = function () {
+      if (token !== state.detailToken || state.destroyed) return;
+      state.detailPending = false;
+      var tex = new THREE.Texture(img);
+      tex.wrapS = THREE.ClampToEdgeWrapping;
+      tex.wrapT = THREE.ClampToEdgeWrapping;
+      tex.minFilter = THREE.LinearMipmapLinearFilter;
+      tex.magFilter = THREE.LinearFilter;
+      tex.generateMipmaps = true;
+      tex.anisotropy = state.texAniso;
+      tex.needsUpdate = true;
+      var rect = [lonMin, latMin, lonMax, latMax];
+      state.detailCache.unshift({ key: key, tex: tex, rect: rect });
+      while (state.detailCache.length > 4) {
+        var old = state.detailCache.pop();
+        if (old.tex !== state.detailTex) old.tex.dispose();
+      }
+      applyDetailTex(tex, rect);
+    };
+    img.onerror = function () {
+      if (token !== state.detailToken) return;
+      state.detailPending = false;
+      state.detailReq = null;
+      state.detailFailUntil = performance.now() + 20000;
+    };
+    img.src = "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export" +
+      "?bbox=" + [lonMin, latMin, lonMax, latMax].map(function (v) { return v.toFixed(5); }).join(",") +
+      "&bboxSR=4326&imageSR=4326&size=" + imgW + "," + imgH + "&format=jpg&f=image&dpi=96";
+  }
+
+  function updateDetail(now) {
+    if (!state.uniforms || !state.ready) return;
+    var target = (state.mode === 0 && state.zoom < 0.94) ? 1 : 0;
+    state.detailTarget = target;
+    if (Math.abs(state.detailMix - target) > 0.002) {
+      var diff = target - state.detailMix;
+      state.detailMix += diff * 0.14;
+      if (Math.abs(target - state.detailMix) < 0.012) state.detailMix = target;
+      state.uniforms.detailMix.value = state.detailMix;
+      state.dirty = true;
+    }
+    if (target === 0) return;
+    if (state.zoom > 0.86) return;
+    if (state.detailPending || now < state.detailFailUntil) return;
+    if (now - state.lastInteract < 240) return;
+    if (navigator.onLine === false) return;
+    var c = viewCenterLL();
+    var D = state.camDist;
+    var tanY = Math.tan(38 * DEG / 2);
+    var aspect = state.worldW / Math.max(1, state.worldH);
+    var latHalf = Math.atan(Math.max(0.01, (D - 1) * tanY)) / DEG * 1.18;
+    var lonHalf = Math.atan(Math.max(0.01, (D - 1) * tanY * aspect)) / DEG * 1.18;
+    var cosLat = Math.max(0.2, Math.cos(c.lat * DEG));
+    lonHalf = Math.min(170, lonHalf / cosLat);
+    latHalf = Math.min(80, latHalf);
+    var latMin = clamp(c.lat - latHalf, -84, 84);
+    var latMax = clamp(c.lat + latHalf, -84, 84);
+    var lonMin = c.lon - lonHalf, lonMax = c.lon + lonHalf;
+    if (lonMin < -180) { lonMin = -180; lonMax = Math.min(180, lonMin + lonHalf * 2); }
+    if (lonMax > 180) { lonMax = 180; lonMin = Math.max(-180, lonMax - lonHalf * 2); }
+    var latSpan = Math.max(0.8, latMax - latMin);
+    var last = state.detailReq;
+    if (last) {
+      var mLat = Math.abs((latMin + latMax) / 2 - (last.latMin + last.latMax) / 2) / last.latSpan;
+      var mLon = Math.abs((lonMin + lonMax) / 2 - (last.lonMin + last.lonMax) / 2) / last.lonSpan;
+      var ratio = last.latSpan / latSpan;
+      if (mLat < 0.2 && mLon < 0.2 && ratio > 0.8 && ratio < 1.28) return;
+    }
+    fetchDetail(latMin, latMax, lonMin, lonMax);
   }
 
   function updateBorders() {
@@ -552,25 +678,42 @@
     state.marker.visible = true;
   }
 
+  function findCountryFeature(name) {
+    for (var i = 0; i < state.features.length; i++) {
+      if (state.features[i].name === name) return state.features[i];
+    }
+    return null;
+  }
+
+  function getCountryGeo(name) {
+    var f = findCountryFeature(name);
+    if (!f) return null;
+    return { name: f.name, center: f.center, bbox: f.bbox, polygons: f.polygons };
+  }
+
+  function countryPayload(feature) {
+    var fa = global.GEO_DATA.COUNTRY_FA;
+    var iso = global.GEO_NE_TO_ISO ? global.GEO_NE_TO_ISO[feature.name] : null;
+    return {
+      type: "country",
+      name: feature.name,
+      iso: iso || null,
+      fa: fa[feature.name] || feature.name,
+      lat: feature.center.lat,
+      lon: feature.center.lon,
+      bbox: feature.bbox
+    };
+  }
+
   function selectCountryByName(name, opts) {
     opts = opts || {};
-    var fa = global.GEO_DATA.COUNTRY_FA;
-    var feature = null;
-    for (var i = 0; i < state.features.length; i++) {
-      if (state.features[i].name === name) { feature = state.features[i]; break; }
-    }
+    var feature = findCountryFeature(name);
     if (!feature) return false;
     clearHighlight();
     highlightCountry(feature);
     state.selected = { type: "country", feature: feature };
     if (opts.fly !== false) flyTo(feature.center.lat, feature.center.lon, { zoom: Math.min(state.zoom, 0.92) });
-    emitSelect({
-      type: "country",
-      name: feature.name,
-      fa: fa[feature.name] || feature.name,
-      lat: feature.center.lat,
-      lon: feature.center.lon
-    });
+    emitSelect(countryPayload(feature));
     state.dirty = true;
     return true;
   }
@@ -737,11 +880,10 @@
     if (!hit) { clearHighlight(); emitSelect(null); state.dirty = true; return; }
     if (hit.type === "pin") selectPin(hit.pin, { fly: false });
     else if (hit.type === "country") {
-      var fa = global.GEO_DATA.COUNTRY_FA;
       clearHighlight();
       highlightCountry(hit.feature);
       state.selected = { type: "country", feature: hit.feature };
-      emitSelect({ type: "country", name: hit.feature.name, fa: fa[hit.feature.name] || hit.feature.name, lat: hit.feature.center.lat, lon: hit.feature.center.lon });
+      emitSelect(countryPayload(hit.feature));
       state.dirty = true;
     } else selectPoint(hit.lat, hit.lon);
   }
@@ -772,15 +914,18 @@
         var decay = Math.pow(0.92, dt / 16.67);
         state.velX *= decay; state.velY *= decay;
         needs = true;
-      } else if (state.autoRotate && now - state.lastInteract > 1800 && Object.keys(state.pointers).length === 0) {
+      } else if (state.autoRotate && state.zoom > 0.82 && now - state.lastInteract > 1800 && Object.keys(state.pointers).length === 0) {
         state.rotY += 0.00022 * dt;
         needs = true;
       }
     }
 
-    if (needs) {
+    updateDetail(now);
+
+    if (needs || state.dirty) {
       state.globeGroup.rotation.x = state.rotX;
       state.globeGroup.rotation.y = state.rotY;
+      if (state.marker && state.marker.visible) state.marker.scale.setScalar(clamp(state.camDist * 0.5, 0.4, 1));
       state.renderer.render(state.scene, state.camera);
       state.dirty = false;
     }
@@ -803,6 +948,7 @@
       return Promise.reject(new Error("webgl"));
     }
 
+    state.texAniso = Math.min(16, state.renderer.capabilities.getMaxAnisotropy());
     var loader = new THREE.TextureLoader();
     return Promise.all([
       loadTexture(loader, DAY, state.renderer),
@@ -856,6 +1002,7 @@
     resetView: resetView,
     zoomBy: zoomBy,
     selectCountryByName: selectCountryByName,
+    getCountryGeo: getCountryGeo,
     selectPin: selectPin,
     clearSelection: function () { clearHighlight(); state.dirty = true; },
     getLayerMode: function () { return state.mode; }

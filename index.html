@@ -1,13 +1,13 @@
 <!DOCTYPE html>
-<html lang="fa" dir="rtl">
+<html lang="fa" dir="rtl" data-theme="light">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>GeoAtlas | اطلس تعاملی زمین</title>
-<meta name="description" content="GeoAtlas؛ اطلس تعاملی جغرافیا با کرهٔ سه‌بعدی زمین و لایه‌های سیاسی، اقلیمی، پستی‌وبلندی، زیستگاه‌ها و شب.">
-<meta name="theme-color" content="#05070a">
+<title>GeoAtlas | اطلس تعاملی زمین، پرچم‌ها و جغرافیا</title>
+<meta name="description" content="GeoAtlas؛ اطلس تعاملی جغرافیا با کرهٔ سه‌بعدی زمین، لایه‌های سیاسی، اقلیمی، پستی‌وبلندی، زیستگاه‌ها، اطلاعات کشورها، دانشنامهٔ پرچم و بازی پرچم‌یاب.">
+<meta name="theme-color" content="#f7f7f7" id="metaTheme">
 <meta property="og:title" content="GeoAtlas | اطلس تعاملی زمین">
-<meta property="og:description" content="کرهٔ سه‌بعدی زمین را بچرخان و لایه‌های جغرافیایی را روی آن عوض کن.">
+<meta property="og:description" content="کرهٔ سه‌بعدی زمین را مثل گوگل ارث بزرگ کن، روی کشورها بزن و پرچم‌ها را در دانشنامه و بازی یاد بگیر.">
 <meta property="og:type" content="website">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="apple-touch-icon" href="favicon.svg">
@@ -15,7 +15,17 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/style.css?v=2">
+<script>
+/* پیش از رسم صفحه، حالت روشن/تاریک ذخیره‌شده را اعمال کن */
+(function () {
+  try {
+    var t = localStorage.getItem("geoatlas-theme");
+    if (t !== "dark" && t !== "light") t = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    document.documentElement.setAttribute("data-theme", t);
+  } catch (e) {}
+})();
+</script>
+<link rel="stylesheet" href="assets/css/style.css?v=4">
 </head>
 <body>
 <a class="skip" href="#main">رفتن به محتوای اصلی</a>
@@ -24,7 +34,7 @@
 <div class="utility">
   <div class="wrap util-in">
     <span>GEOATLAS / K473NM.GITHUB.IO</span>
-    <span class="util-mid">INTERACTIVE EARTH / 3D</span>
+    <span class="util-mid">INTERACTIVE EARTH · FLAGS · GAME</span>
     <span class="util-status"><i></i>LIVE ON GITHUB PAGES</span>
   </div>
 </div>
@@ -35,29 +45,34 @@
     <nav class="links" id="menu" aria-label="منوی اصلی">
       <a href="#globe">کرهٔ زمین</a>
       <a href="#maps">نقشه‌ها</a>
+      <a href="#flags">دانشنامهٔ پرچم</a>
+      <a href="#game">بازی پرچم</a>
       <a href="#records">رکوردها</a>
       <a href="#guide">راهنما</a>
-      <a class="btn btn-primary btn-sm" href="#globe">شروع کاوش</a>
     </nav>
-    <button type="button" class="menu-btn" id="menuBtn" aria-label="باز و بسته کردن منو" aria-expanded="false" aria-controls="menu">☰</button>
+    <div class="nav-actions">
+      <button type="button" class="icon-btn" id="themeBtn" aria-label="تغییر حالت روشن و تاریک" title="حالت تاریک" aria-pressed="false">☾</button>
+      <button type="button" class="icon-btn menu-btn" id="menuBtn" aria-label="باز و بسته کردن منو" aria-expanded="false" aria-controls="menu">☰</button>
+    </div>
   </div>
 </header>
 
 <main id="main">
   <section class="hero">
     <div class="wrap">
-      <span class="eyebrow mono"><i></i>GEOGRAPHY · INTERACTIVE 3D EARTH</span>
+      <span class="eyebrow mono"><i></i>GEOGRAPHY · 3D EARTH · FLAGS · QUIZ</span>
       <h1>زمین را در دست بگیر،<br><span class="hl">از هر زاویه که بخواهی.</span></h1>
-      <p class="lead">GeoAtlas یک اطلس زنده است: کرهٔ سه‌بعدی زمین را بچرخان، بزرگ‌نمایی کن و لایه‌های سیاسی، اقلیمی، پستی‌وبلندی و زیستگاه‌ها را روی آن عوض کن.</p>
+      <p class="lead">GeoAtlas یک اطلس زنده است: کرهٔ سه‌بعدی زمین را مثل گوگل ارث بزرگ‌نمایی کن، لایه‌های جغرافیایی را عوض کن، روی هر کشور بزن تا پرچم و مشخصاتش را ببینی و در دانشنامه و بازی پرچم‌یاب، پرچم‌ها را یاد بگیر.</p>
       <div class="hero-actions">
         <a class="btn btn-primary" href="#globe">چرخاندن کرهٔ زمین</a>
-        <a class="btn btn-ghost" href="#maps">دیدن نقشه‌ها</a>
+        <a class="btn btn-ghost" href="#game">بازی پرچم‌یاب</a>
       </div>
       <ul class="hero-stats">
         <li><b>۶</b><span>لایهٔ نقشه</span></li>
-        <li><b>۱۷۷</b><span>کشور و منطقه</span></li>
+        <li><b>۲۰۴</b><span>کشور و منطقه</span></li>
+        <li><b>۲۰۴</b><span>پرچم در دانشنامه</span></li>
+        <li><b>۳</b><span>سطح بازی پرچم</span></li>
         <li><b>۵۰+</b><span>رکورد جغرافیایی</span></li>
-        <li><b>۱</b><span>کرهٔ زمین زنده</span></li>
       </ul>
     </div>
   </section>
@@ -67,7 +82,7 @@
       <div class="section-head">
         <span class="mono section-no">01 / EARTH</span>
         <h2>کرهٔ زمین سه‌بعدی</h2>
-        <p>بکش تا بچرخد، اسکرول کن تا نزدیک شوی و روی کشورها یا نشانه‌ها کلیک کن.</p>
+        <p>بکش تا بچرخد، اسکرول کن تا تا نزدیکی پرواز کنی و روی کشورها بزن تا پرچم، تصاویر ماهواره‌ای و مشخصاتشان را ببینی.</p>
       </div>
 
       <div class="stage" id="stage">
@@ -88,13 +103,21 @@
           </div>
         </div>
 
-        <div class="info-card" id="infoCard" hidden>
-          <button type="button" class="info-close" id="infoClose" aria-label="بستن کارت">×</button>
-          <span class="info-kind mono" id="infoKind"></span>
-          <h3 id="infoTitle"></h3>
-          <p class="info-en mono" id="infoEn" dir="ltr"></p>
-          <p class="info-desc" id="infoDesc"></p>
-          <div class="info-coords mono" id="infoCoords" dir="ltr"></div>
+        <div class="sheet" id="sheet" hidden role="dialog" aria-label="اطلاعات کشور یا نشانه">
+          <button type="button" class="sheet-close" id="sheetClose" aria-label="بستن کارت">×</button>
+          <div class="sheet-head">
+            <div id="sheetFlag"></div>
+            <div class="sheet-title">
+              <span class="sheet-kind mono" id="sheetKind"></span>
+              <h3 id="sheetTitle"></h3>
+              <p class="sheet-en mono" id="sheetEn" dir="ltr"></p>
+              <div class="sheet-badges" id="sheetBadges"></div>
+            </div>
+          </div>
+          <div class="sheet-facts" id="sheetFacts"></div>
+          <p class="sheet-desc" id="sheetDesc"></p>
+          <div class="sheet-gallery" id="sheetGallery" hidden></div>
+          <div class="sheet-actions" id="sheetActions"></div>
         </div>
 
         <div class="stage-controls" role="group" aria-label="کنترل‌های کره">
@@ -125,14 +148,14 @@
           <div class="lc-top"><span class="lc-icon" aria-hidden="true">◍</span><span class="mono lc-no">01</span></div>
           <h3>نقشهٔ طبیعی</h3>
           <span class="mono lc-en" dir="ltr">NATURAL EARTH</span>
-          <p>تصویر واقعی زمین از ماهواره: رنگ طبیعی خشکی‌ها، اقیانوس‌ها، یخ‌های قطبی و پوشش گیاهی.</p>
+          <p>تصویر واقعی زمین از ماهواره: رنگ طبیعی خشکی‌ها، اقیانوس‌ها، یخ‌های قطبی و پوشش گیاهی. با بزرگ‌نمایی، تصاویر ماهواره‌ای دقیق‌تر روی کره بارگذاری می‌شود.</p>
           <button type="button" class="text-link" data-layer="natural">نمایش روی کره <span>←</span></button>
         </article>
         <article class="layer-card" data-layer="political">
           <div class="lc-top"><span class="lc-icon" aria-hidden="true">⬡</span><span class="mono lc-no">02</span></div>
           <h3>نقشهٔ سیاسی</h3>
           <span class="mono lc-en" dir="ltr">POLITICAL</span>
-          <p>کشورها و مرزهای سیاسی؛ روی هر کشور کلیک کن تا نام فارسی و انگلیسی‌اش را ببینی.</p>
+          <p>کشورها و مرزهای سیاسی؛ روی هر کشور کلیک کن تا پرچم، پایتخت، جمعیت و تصاویرش را ببینی.</p>
           <button type="button" class="text-link" data-layer="political">نمایش روی کره <span>←</span></button>
         </article>
         <article class="layer-card" data-layer="elevation">
@@ -167,10 +190,58 @@
     </div>
   </section>
 
+  <section class="section section-line" id="flags">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="mono section-no">03 / FLAGS</span>
+        <h2>دانشنامهٔ پرچم</h2>
+        <p>پرچم‌ها فقط رنگ و طرح نیستند؛ هر کدام تاریخ، جغرافیا و رازهایی دارند. پرچم‌ها را بر اساس قاره و نام جست‌وجو کن، روی هر پرچم بزن تا معنی رنگ‌ها و نشانه‌هایش را بخوانی و کشورش را روی کره پیدا کنی.</p>
+      </div>
+      <div class="flag-fams" id="flagFams"></div>
+      <div class="flag-tools">
+        <label class="flag-search">
+          <span aria-hidden="true">⌕</span>
+          <input id="flagSearch" type="text" placeholder="جست‌وجو: ایران، Japan، پرچم…" autocomplete="off" spellcheck="false" aria-label="جست‌وجو در دانشنامهٔ پرچم">
+          <button type="button" id="flagSearchClear" aria-label="پاک کردن جست‌وجو" hidden>×</button>
+        </label>
+        <div class="flag-filters" id="flagFilters" role="group" aria-label="فیلتر قاره"></div>
+      </div>
+      <div class="flag-count" id="flagCount"></div>
+      <div class="flag-grid" id="flagGrid"></div>
+      <div class="flag-empty" id="flagEmpty" hidden>پرچمی با این مشخصات پیدا نشد. نام یا قارهٔ دیگری را امتحان کن.</div>
+      <div class="flag-more" id="flagMoreWrap" hidden><button type="button" class="btn btn-ghost btn-sm" id="flagMore">نمایش پرچم‌های بیشتر</button></div>
+    </div>
+  </section>
+
+  <section class="section section-line" id="game">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="mono section-no">04 / GAME</span>
+        <h2>بازی پرچم‌یاب</h2>
+        <p>پرچم را ببین و کشورش را از میان چهار گزینه پیدا کن. هر پاسخ درست اکس‌پی می‌دهد؛ با اکس‌پی بالا برو، رتبه بگیر و رکوردت را بشکن.</p>
+      </div>
+      <div class="game-layout">
+        <aside class="xp-card" id="xpCard" aria-label="کارنامهٔ بازیکن">
+          <div class="xp-top"><span class="mono">FLAGFINDER // PROFILE</span><span class="mono" id="xpRankIcon">⚑</span></div>
+          <div class="xp-rank" id="xpRank">تازه‌کار<small dir="ltr">ROOKIE</small></div>
+          <div class="xp-num" id="xpNum">0 XP</div>
+          <div class="xp-bar" role="progressbar" aria-label="پیشرفت اکس‌پی" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="xpBar"><i></i></div>
+          <p class="xp-next" id="xpNext"></p>
+          <div class="xp-stats" id="xpStats"></div>
+          <p class="xp-note">اکس‌پی، رتبه و رکوردها در همین مرورگر ذخیره می‌شوند.</p>
+        </aside>
+        <div class="game-board" id="gameBoard">
+          <div class="level-tabs" id="levelTabs" role="tablist" aria-label="سطح بازی"></div>
+          <div class="g-main" id="gameArea"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <section class="section section-line" id="records">
     <div class="wrap">
       <div class="section-head">
-        <span class="mono section-no">03 / RECORDS</span>
+        <span class="mono section-no">05 / RECORDS</span>
         <h2>رکوردهای جغرافیایی</h2>
         <p>روی هر رکورد بزن تا کرهٔ زمین به همان نقطه پرواز کند.</p>
       </div>
@@ -182,37 +253,37 @@
   <section class="section section-line" id="guide">
     <div class="wrap">
       <div class="section-head">
-        <span class="mono section-no">04 / GUIDE</span>
+        <span class="mono section-no">06 / GUIDE</span>
         <h2>راهنمای کاوش</h2>
         <p>در چند ثانیه یاد بگیر چطور از GeoAtlas استفاده کنی.</p>
       </div>
       <div class="guide-grid">
         <article class="guide-card">
           <span class="mono gc-no">STEP 01</span>
-          <h3>بچرخان و بزرگ کن</h3>
-          <p>با ماوس یا انگشت بکش تا کره بچرخد. با اسکرول یا دو انگشت نزدیک شو. دکمه‌های ⟳ و ⌂ چرخش خودکار و بازنشانی نما را کنترل می‌کنند.</p>
+          <h3>مثل گوگل ارث بزرگ کن</h3>
+          <p>با ماوس یا انگشت بکش تا کره بچرخد. با اسکرول یا دو انگشت نزدیک شو؛ هرچه نزدیک‌تر شوی، تصاویر ماهواره‌ای دقیق‌تری روی کره بارگذاری می‌شود. دکمه‌های ⟳ و ⌂ چرخش خودکار و بازنشانی نما را کنترل می‌کنند.</p>
         </article>
         <article class="guide-card">
           <span class="mono gc-no">STEP 02</span>
           <h3>لایه‌ها را عوض کن</h3>
-          <p>از نوار بالای کره یا کارت‌های «نقشه‌های موضوعی» لایه را انتخاب کن. راهنمای رنگ هر لایه پایین کره نمایش داده می‌شود.</p>
+          <p>از نوار بالای کره یا کارت‌های «نقشه‌های موضوعی» لایه را انتخاب کن: طبیعی، سیاسی، پستی‌وبلندی، اقلیمی، زیستگاه‌ها یا شب. راهنمای رنگ هر لایه پایین کره نمایش داده می‌شود.</p>
         </article>
         <article class="guide-card">
           <span class="mono gc-no">STEP 03</span>
-          <h3>کشور و نشانه را پیدا کن</h3>
-          <p>نام کشور را به فارسی یا انگلیسی جست‌وجو کن، یا روی کره کلیک کن. کارت اطلاعات پایین کره نام، توضیح و مختصات جغرافیایی را نشان می‌دهد.</p>
+          <h3>روی هر کشور بزن</h3>
+          <p>روی کشورها کلیک کن یا نامشان را جست‌وجو کن. کارتی از پایین بالا می‌آید با پرچم، پایتخت، جمعیت، مساحت، زبان، واحد پول، همسایه‌ها، تصویر ماهواره‌ای و توضیح آن کشور.</p>
         </article>
         <article class="guide-card">
           <span class="mono gc-no">STEP 04</span>
-          <h3>رکوردها را ببین</h3>
-          <p>در بخش «رکوردهای جغرافیایی»، بلندترین قله‌ها، درازترین رودها، بزرگ‌ترین بیابان‌ها، دریاچه‌ها و جزیره‌ها را ببین و روی نقشه پیدا کن.</p>
+          <h3>پرچم یاد بگیر و بازی کن</h3>
+          <p>در «دانشنامهٔ پرچم» معنی رنگ‌ها و نشانه‌ها و خانواده‌های رنگی پرچم‌ها را ببین. در «بازی پرچم‌یاب» در سه سطح ساده، سخت و پیشرفته بازی کن، اکس‌پی جمع کن و رتبه بگیر.</p>
         </article>
       </div>
       <div class="about-box">
         <div>
           <span class="mono section-no">DATA &amp; NOTES</span>
           <h3>دربارهٔ داده‌ها</h3>
-          <p>تصاویر زمین از مجموعهٔ ماهواره‌ای ناسا (Blue Marble و Night Lights) است. مرز کشورها و خطوط ساحلی از داده‌های باز Natural Earth گرفته شده. نقشه‌های اقلیمی و زیستگاه‌ها ساده‌سازی‌شده و آموزشی‌اند و برای کارهای تخصصی باید از نقشه‌های دقیق‌تر استفاده شود.</p>
+          <p>تصاویر پایهٔ زمین از ناسا (Blue Marble و Night Lights) است. مرز کشورها از Natural Earth، مشخصات کشورها از مجموعهٔ world-countries و بانک جهانی، پرچم‌ها از flagcdn، تصاویر ماهواره‌ای هنگام بزرگ‌نمایی از Esri World Imagery و متن‌های تکمیلی از ویکی‌پدیای فارسی است؛ پس بعضی بخش‌ها به اینترنت نیاز دارند. نقشه‌های اقلیمی و زیستگاه‌ها ساده‌شده و آموزشی‌اند.</p>
         </div>
         <div class="about-links">
           <a class="btn btn-ghost btn-sm" href="https://github.com/k473nm/geoatlas" target="_blank" rel="noopener">کد روی گیت‌هاب</a>
@@ -230,16 +301,22 @@
       <p>اطلس تعاملی جغرافیا؛ ساخته‌شده برای کنجکاوی‌های جغرافیایی.</p>
     </div>
     <div class="footer-meta mono">
-      <span>VERSION 1.0.0</span>
-      <span>THREE.JS · NATURAL EARTH · NASA BLUE MARBLE</span>
+      <span>VERSION 2.0.0</span>
+      <span>THREE.JS · NATURAL EARTH · NASA BLUE MARBLE · FLAGCDN · ESRI</span>
     </div>
   </div>
 </footer>
 
+<div id="flagModal" hidden></div>
+<div id="lightbox" hidden></div>
+
 <script src="assets/js/geo-data.js?v=1"></script>
+<script src="assets/js/country-data.js?v=1"></script>
+<script src="assets/js/flag-data.js?v=1"></script>
 <script src="assets/vendor/three.min.js"></script>
 <script src="assets/vendor/topojson-client.min.js"></script>
-<script src="assets/js/globe.js?v=2"></script>
-<script src="assets/js/app.js?v=2"></script>
+<script src="assets/js/globe.js?v=4"></script>
+<script src="assets/js/app.js?v=4"></script>
+<script src="assets/js/game.js?v=2"></script>
 </body>
 </html>
