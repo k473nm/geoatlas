@@ -238,7 +238,7 @@
     detailToken: 0, detailCache: [], detailTex: null, detailFailUntil: 0, texAniso: 8,
     autoRotate: true, lastInteract: 0,
     anim: null, dragging: false, pointers: {}, pinchStart: 0, pinchZoom0: 1,
-    moved: 0, downTime: 0, lastDX: 0, lastDY: 0, lastMoveTime: 0,
+    moved: 0, downTime: 0, lastDX: 0, lastDY: 0, lastPX: null, lastPY: null, lastMoveTime: 0,
     features: [], pins: [], labels: [], labelsOn: true, labelContainer: null, worldW: 1, worldH: 1,
     raycaster: null, ndc: null,
     selected: null, hovered: null,
@@ -493,11 +493,14 @@
     var base = Math.max(2.62, 1.04 / (halfTan * aspect));
     if (aspect < 1) base = Math.max(base, 1.04 / (halfTan * Math.max(aspect, 0.62)) * 0.98);
     state.baseDist = clamp(base, 2.5, 5.6);
+    // جلوگیری از ورود دوربین به داخل کره (پرش صفحهٔ سبز)
+    state.minZoom = clamp(1.18 / state.baseDist, 0.22, 0.46);
+    state.zoom = clamp(state.zoom, state.minZoom, state.maxZoom);
     state.dirty = true;
   }
 
   function applyZoom() {
-    state.camDist = state.baseDist * state.zoom;
+    state.camDist = clamp(state.baseDist * state.zoom, 1.12, state.baseDist * state.maxZoom);
     state.camera.position.z = state.camDist;
   }
 
@@ -819,6 +822,7 @@
         state.moved = 0;
         state.downTime = performance.now();
         state.lastDX = 0; state.lastDY = 0;
+        state.lastPX = null; state.lastPY = null;
         state.lastMoveTime = performance.now();
         state.velX = state.velY = 0;
         state.anim = null;
@@ -885,6 +889,7 @@
       if (ids.length === 0) {
         var wasDragging = state.dragging;
         state.dragging = false;
+        state.lastPX = null; state.lastPY = null;
         state.lastInteract = performance.now();
         if (wasDragging) {
           var dt = performance.now() - state.lastMoveTime;

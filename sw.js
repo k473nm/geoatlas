@@ -1,5 +1,5 @@
 /* GeoAtlas — Service Worker (کش پوستهٔ برنامه + آفلاین) */
-const CACHE_NAME = "geoatlas-shell-v7";
+const CACHE_NAME = "geoatlas-shell-v8";
 const RUNTIME = "geoatlas-runtime-v1";
 const SHELL = [
   "./",
