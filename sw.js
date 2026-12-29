@@ -1,21 +1,33 @@
 /* GeoAtlas — Service Worker (کش پوستهٔ برنامه + آفلاین) */
-const CACHE_NAME = "geoatlas-shell-v12";
+const CACHE_NAME = "geoatlas-shell-v13";
 const RUNTIME = "geoatlas-runtime-v1";
 const SHELL = [
   "./",
   "index.html",
   "favicon.svg",
   "manifest.webmanifest",
-  "assets/css/style.css?v=8",
-  "assets/css/country-page.css?v=1",
+  "assets/css/style.css?v=9",
+  "assets/css/country-page.css?v=2",
   "assets/js/geo-data.js?v=1",
   "assets/js/country-data.js?v=2",
   "assets/js/flag-data.js?v=1",
-  "assets/js/globe.js?v=7",
-  "assets/js/app.js?v=8",
-  "assets/js/app.part1.js?v=8",
-  "assets/js/app.part2.js?v=8",
-  "assets/js/app.part3.js?v=8",
+  "assets/js/extra-data.js?v=1",
+  "assets/js/econ-data.js?v=1",
+  "assets/js/history-a.js?v=1",
+  "assets/js/history-b.js?v=1",
+  "assets/js/history-c.js?v=1",
+  "assets/js/globe.js?v=8",
+  "assets/js/globe.part1.js?v=1",
+  "assets/js/globe.part2.js?v=1",
+  "assets/js/globe.part3.js?v=1",
+  "assets/js/globe.part4.js?v=1",
+  "assets/js/app.js?v=9",
+  "assets/js/app.part1.js?v=10",
+  "assets/js/app.part2.js?v=10",
+  "assets/js/app.part3.js?v=10",
+  "assets/js/app.part4.js?v=10",
+  "assets/js/app.part5.js?v=10",
+  "assets/js/app.part6.js?v=10",
   "assets/js/game.js?v=3",
   "assets/js/geoquiz.js?v=4",
   "assets/js/sfx.js?v=1",
@@ -48,7 +60,6 @@ self.addEventListener("fetch", (event) => {
   if (req.method !== "GET") return;
   const url = new URL(req.url);
 
-  // منابع بیرونی (فونت‌ها، تصاویر ماهواره‌ای): استراتژی شبکه-اول با کش پشتیبان
   if (url.origin !== location.origin) {
     event.respondWith(
       fetch(req).then((res) => {
@@ -62,7 +73,6 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // منابع محلی: شبکه-اول تا نسخه‌های تازه همیشه بارگذاری شوند؛ آفلاین: از کش
   event.respondWith(
     fetch(req, { cache: "no-cache" }).then((res) => {
       if (res && res.ok) {
