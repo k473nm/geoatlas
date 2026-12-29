@@ -45,3 +45,142 @@ html[data-theme="dark"] .cpage-skel{background:linear-gradient(100deg,rgba(255,2
   .cpage-gallery,.cpage-flags{grid-template-columns:repeat(2,1fr)}
   .cpage-shot img,.cpage-flagshot img{height:120px}
 }
+
+/* ============ فرهنگ و مردم ============ */
+.cul-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.cul-card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.cul-card h3{font-size:.98rem;font-weight:800;margin-bottom:6px;color:var(--ink)}
+.cul-card h3 span{margin-inline-end:4px}
+.cul-card p{font-size:.86rem;line-height:1.95;color:var(--ink-soft)}
+
+/* ============ قلمروهای تاریخی (کارت‌ها در صفحهٔ کشور) ============ */
+.cpage-hint{font-size:.84rem;color:var(--muted);margin-bottom:10px;line-height:1.9}
+.cpage-eras{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.era-card{display:flex;align-items:center;gap:10px;text-align:right;background:var(--card);border:1px solid var(--hard);border-radius:12px;padding:9px;transition:transform .18s,box-shadow .18s}
+.era-card:hover{transform:translate(-2px,-2px);box-shadow:4px 4px 0 var(--shadow)}
+.era-card img,.era-tile{width:56px;height:38px;object-fit:contain;background:var(--flag-well);border:1px solid var(--line);border-radius:6px;flex:none;padding:3px}
+.era-tile{display:inline-flex;align-items:center;justify-content:center;color:#fff;font-weight:900;font-size:1rem;padding:0;border-color:rgba(0,0,0,.2)}
+.era-txt{display:flex;flex-direction:column;min-width:0;gap:1px}
+.era-txt strong{font-size:.86rem;font-weight:700;line-height:1.6}
+.era-txt small{font-size:.7rem;color:var(--muted);line-height:1.6}
+.era-col{display:inline-flex;align-items:center;gap:5px}
+.era-col i{width:11px;height:11px;border-radius:3px;display:inline-block;border:1px solid rgba(0,0,0,.25)}
+
+/* ============ نوار قاره‌ها روی کره ============ */
+.cont-bar{position:absolute;top:62px;right:12px;left:auto;max-width:min(370px,calc(100% - 24px));z-index:10;display:flex;align-items:center;justify-content:flex-end;gap:6px;flex-wrap:wrap;pointer-events:auto}
+.cont-title{font-size:.72rem;color:var(--stage-ink);background:rgba(5,7,10,.6);padding:2px 9px;border-radius:999px}
+.cont-chip{display:inline-flex;align-items:center;gap:5px;font-size:.72rem;font-weight:600;padding:4px 10px;border-radius:999px;border:1px solid rgba(255,255,255,.16);background:rgba(5,7,10,.66);color:var(--stage-ink);backdrop-filter:blur(8px);transition:background .2s,border-color .2s}
+.cont-chip i{width:9px;height:9px;border-radius:50%;display:inline-block;flex:none}
+.cont-chip:hover{background:rgba(255,255,255,.14)}
+.cont-chip.is-active{background:#fff;color:#0a0f14;border-color:#fff}
+@media(max-width:720px){.cont-bar{top:104px;right:12px;max-width:calc(100% - 24px)}}
+
+/* ============ راهنمای آب‌وهوا ============ */
+.wx-switch{display:inline-flex;gap:4px}
+.wx-switch button{font-size:.72rem;padding:2px 10px;border-radius:999px;border:1px solid rgba(255,255,255,.2);color:var(--stage-ink);background:rgba(255,255,255,.06)}
+.wx-switch button.is-on{background:var(--green);color:#031007;border-color:var(--green);font-weight:700}
+.wx-status{font-size:.7rem;color:var(--stage-muted)}
+
+/* ============ تایم‌لاین تاریخی پرچم‌ها ============ */
+.fht{background:var(--card-2);border:1px solid var(--line);border-radius:14px;padding:14px}
+.fht-stage{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.fht-imgwrap{width:220px;max-width:100%;aspect-ratio:3/2;background:var(--flag-well);border:1px solid var(--line);border-radius:12px;display:flex;align-items:center;justify-content:center;padding:10px;overflow:hidden;flex:none;cursor:zoom-in}
+.fht-imgwrap img{max-width:100%;max-height:100%;object-fit:contain;opacity:0}
+.fht-imgwrap img.is-in{opacity:1;animation:fhtIn .42s cubic-bezier(.2,.9,.3,1)}
+.fht-imgwrap img.is-in.from-left{animation-name:fhtInRight}
+@keyframes fhtIn{from{opacity:0;transform:translateX(-26px) scale(.94)}to{opacity:1;transform:none}}
+@keyframes fhtInRight{from{opacity:0;transform:translateX(26px) scale(.94)}to{opacity:1;transform:none}}
+.fht-info{flex:1;min-width:170px;display:flex;flex-direction:column;gap:3px}
+.fht-info strong{font-size:1rem;font-weight:800;line-height:1.7}
+.fht-date{font-size:.84rem;color:var(--green-ink);font-weight:600}
+.fht-count{font-size:.7rem;color:var(--muted)}
+.fht-ctrl{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.fht-btn{min-width:34px;height:34px;padding:0 10px;border-radius:10px;border:1px solid var(--hard);background:var(--card);font-size:.86rem;font-weight:600;display:inline-flex;align-items:center;justify-content:center}
+.fht-btn:hover{background:var(--solid);color:var(--solid-ink)}
+.fht-btn.is-play.is-on{background:var(--green);color:#031007;border-color:var(--green)}
+.fht-strip{display:flex;gap:8px;overflow-x:auto;padding:12px 2px 6px;scrollbar-width:thin}
+.fht-thumb{flex:none;width:78px;display:flex;flex-direction:column;gap:3px;align-items:center;padding:5px;border-radius:10px;border:1px solid var(--line);background:var(--card);opacity:.72;transition:opacity .2s,border-color .2s,transform .2s}
+.fht-thumb img{width:100%;height:42px;object-fit:contain;background:var(--flag-well);border-radius:5px}
+.fht-thumb span{font-size:.62rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.fht-thumb:hover{opacity:1}
+.fht-thumb.is-active{opacity:1;border-color:var(--green-ink);transform:translateY(-2px);box-shadow:0 4px 0 var(--green)}
+.fht-progress{height:4px;background:var(--line);border-radius:999px;margin-top:6px;overflow:hidden}
+.fht-progress i{display:block;height:100%;width:0;background:var(--green-ink);border-radius:999px;transition:width .35s ease}
+
+/* ============ مقایسهٔ دو کشور ============ */
+.cmp-body{padding:22px}
+.cmp-title{font-size:1.25rem;font-weight:900;margin-bottom:14px;padding-inline-end:40px}
+.cmp-pick{display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.cmp-pick label{flex:1;min-width:170px;display:flex;flex-direction:column;gap:4px;font-size:.74rem;color:var(--muted);font-weight:600}
+.cmp-pick select{width:100%;font-family:inherit;font-size:.86rem;padding:9px 10px;border-radius:10px;border:1px solid var(--hard);background:var(--input-bg);color:var(--ink)}
+.cmp-swap{width:38px;height:38px;border-radius:10px;border:1px solid var(--hard);background:var(--card);font-size:1.05rem;flex:none}
+.cmp-swap:hover{background:var(--solid);color:var(--solid-ink)}
+.cmp-head{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;margin-bottom:12px}
+.cmp-side{display:flex;flex-direction:column;align-items:center;gap:3px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 8px;text-align:center}
+.cmp-side img{width:76px;aspect-ratio:3/2;object-fit:contain;background:var(--flag-well);border:1px solid var(--line);border-radius:6px;padding:4px}
+.cmp-side strong{font-size:.9rem;font-weight:800}
+.cmp-side small{font-family:var(--mono);font-size:.62rem;color:var(--muted)}
+.cmp-side.a{border-top:3px solid #4cc9f0}
+.cmp-side.b{border-top:3px solid var(--green-ink)}
+.cmp-vs{font-size:.7rem;color:var(--muted);font-weight:700}
+.cmp-row{display:grid;grid-template-columns:130px 1fr 1fr;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}
+.cmp-row:last-child{border-bottom:none}
+.cmp-label{font-size:.76rem;font-weight:700;color:var(--muted)}
+.cmp-cell{font-size:.82rem;font-weight:600;color:var(--ink);min-width:0;word-break:break-word}
+.cmp-row.has-bar .cmp-cell{padding-bottom:8px;position:relative}
+.cmp-bar{position:absolute;bottom:1px;right:0;left:0;height:5px;background:var(--card-2);border-radius:999px;overflow:hidden;display:block}
+.cmp-bar i{display:block;height:100%;border-radius:999px}
+.cmp-bar i.a{background:#4cc9f0}
+.cmp-bar i.b{background:var(--green-ink)}
+.cmp-dist{margin-top:14px;background:var(--card);border:1px solid var(--hard);border-radius:12px;padding:11px 14px;font-size:.86rem;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}
+.cmp-dist strong{color:var(--green-ink)}
+.cmp-dist small{font-size:.72rem;color:var(--muted);width:100%}
+.cmp-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+@media(max-width:560px){
+  .cmp-row{grid-template-columns:88px 1fr 1fr;gap:6px}
+  .cmp-label{font-size:.68rem}
+  .cmp-cell{font-size:.74rem}
+  .cmp-side img{width:58px}
+}
+
+/* ============ پنل پایین قلمروهای تاریخی ============ */
+.hist{position:fixed;left:0;right:0;bottom:0;z-index:118;display:flex;justify-content:center;pointer-events:none;padding:0 12px 12px}
+.hist-inner{pointer-events:auto;width:min(1000px,100%);max-height:56vh;overflow-y:auto;overscroll-behavior:contain;background:var(--bg);color:var(--ink);border:1px solid var(--hard);border-radius:16px 16px 16px 16px;box-shadow:0 -8px 0 var(--shadow),0 -18px 50px rgba(0,0,0,.28);padding:16px 18px 14px;position:relative;animation:sheetUp .3s cubic-bezier(.2,.9,.3,1);scrollbar-width:thin;direction:rtl}
+.hist-close{position:absolute;top:10px;left:10px;width:30px;height:30px;border-radius:50%;background:var(--card);border:1px solid var(--line);font-size:1.1rem;display:inline-flex;align-items:center;justify-content:center;z-index:2}
+.hist-close:hover{background:var(--solid);color:var(--solid-ink)}
+.hist-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:10px;padding-inline-end:36px}
+.hist-head span{font-size:10px;color:var(--muted);letter-spacing:.1em}
+.hist-head h3{font-size:1.1rem;font-weight:900}
+.hist-eras{display:flex;gap:8px;overflow-x:auto;padding-bottom:8px;margin-bottom:10px;scrollbar-width:thin}
+.hist-era{flex:none;display:flex;align-items:center;gap:8px;text-align:right;padding:6px 10px 6px 8px;border-radius:12px;border:1px solid var(--line);background:var(--card);opacity:.8;transition:opacity .2s,border-color .2s,box-shadow .2s}
+.hist-era img,.hist-era .era-tile{width:46px;height:31px;object-fit:contain;background:var(--flag-well);border:1px solid var(--line);border-radius:5px;flex:none;padding:2px}
+.hist-era .era-tile{display:inline-flex;align-items:center;justify-content:center;color:#fff;font-weight:900;font-size:.85rem;padding:0}
+.hist-era span{display:flex;flex-direction:column;line-height:1.5}
+.hist-era b{font-size:.8rem;font-weight:700;white-space:nowrap}
+.hist-era small{font-size:.64rem;color:var(--muted);white-space:nowrap}
+.hist-era:hover{opacity:1}
+.hist-era.is-active{opacity:1;border-color:var(--green-ink);box-shadow:0 3px 0 var(--green)}
+.hist-main{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap}
+.hist-flag{width:150px;max-width:100%;aspect-ratio:3/2;background:var(--flag-well);border:1px solid var(--line);border-radius:10px;display:flex;align-items:center;justify-content:center;padding:8px;flex:none}
+.hist-flag img{max-width:100%;max-height:100%;object-fit:contain}
+.hist-flag .era-tile{width:100%;height:100%;border-radius:8px;font-size:1.6rem;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900}
+.hist-txt{flex:1;min-width:200px}
+.hist-txt h4{font-size:1.05rem;font-weight:900;line-height:1.6}
+.hist-txt h4 small{font-family:var(--mono);font-size:.66rem;color:var(--muted);font-weight:400;direction:ltr}
+.hist-period{font-size:.86rem;color:var(--green-ink);font-weight:700;margin:2px 0 6px}
+.hist-color{display:inline-flex;align-items:center;gap:6px;font-size:.8rem;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:3px 11px 3px 7px}
+.hist-color i{width:13px;height:13px;border-radius:3px;display:inline-block;border:1px solid rgba(0,0,0,.25)}
+.hist-color span{font-family:var(--mono);font-size:.72rem;color:var(--muted)}
+.hist-note{font-size:.74rem;color:var(--muted);margin-top:6px;line-height:1.8}
+.hist-imgs{margin-top:10px}
+.hist-imgs h5{font-size:.78rem;font-weight:800;margin-bottom:6px}
+.hist-imgs h5 small{font-weight:400;color:var(--muted);font-size:.68rem}
+.hist-gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.hist-gal .cpage-shot img{height:130px}
+@media(max-width:640px){
+  .hist{padding:0}
+  .hist-inner{max-height:62vh;border-radius:16px 16px 0 0;padding:14px 12px 12px}
+  .hist-flag{width:110px}
+  .fht-imgwrap{width:100%}
+  .cul-grid{grid-template-columns:1fr}
+}
