@@ -1,425 +1,328 @@
-
-  /* ---------- رکوردها ---------- */
-  var recordTabs = $("#recordTabs"), recordList = $("#recordList");
-
-  function renderRecordTabs() {
-    recordTabs.innerHTML = "";
-    D.RECORD_TABS.forEach(function (tab) {
-      var b = document.createElement("button");
-      b.type = "button";
-      b.className = "record-tab" + (tab.key === state.recordTab ? " is-active" : "");
-      b.setAttribute("role", "tab");
-      b.setAttribute("aria-selected", tab.key === state.recordTab ? "true" : "false");
-      b.textContent = tab.fa;
-      b.addEventListener("click", function () { state.recordTab = tab.key; renderRecordTabs(); renderRecordList(); });
-      recordTabs.appendChild(b);
-    });
-  }
-
-  function renderRecordList() {
-    var tab = D.RECORD_TABS.filter(function (t) { return t.key === state.recordTab; })[0] || D.RECORD_TABS[0];
-    recordList.innerHTML = "";
-    recordList.setAttribute("aria-label", tab.fa + " (unit: " + tab.unit + ")");
-    tab.items.forEach(function (it) {
-      var li = document.createElement("li");
-      li.setAttribute("tabindex", "0");
-      li.setAttribute("role", "button");
-      li.innerHTML =
-        '<span class="rk-name">' + esc(it.fa) + ' <small dir="ltr">' + esc(it.en) + "</small></span>" +
-        '<span class="rk-val">' + esc(it.value) + ' <small class="mono">' + tab.unit + "</small></span>" +
-        '<span class="rk-go">پرواز به نقطه ←</span>';
-      function go() {
-        if (!state.globeReady) return;
-        scrollToStage();
-        window.GeoGlobe.selectPin({ fa: it.fa, en: it.en, desc: tab.fa + " · " + it.value + " " + tab.unit, lat: it.lat, lon: it.lon });
-      }
-      li.addEventListener("click", go);
-      li.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } });
-      recordList.appendChild(li);
-    });
-  }
-
-  /* ---------- پنجرهٔ بزرگ تصویر (Lightbox) ---------- */
-  var lightbox = $("#lightbox");
-  function openLightbox(src, caption) {
-    lightbox.innerHTML = '<button type="button" class="lb-close" aria-label="بستن تصویر">×</button>' +
-      '<img alt="" src="' + esc(src) + '"><figcaption>' + esc(caption || "") + "</figcaption>";
-    lightbox.hidden = false;
-    document.body.style.overflow = "hidden";
-    $(".lb-close", lightbox).addEventListener("click", closeLightbox);
-    lightbox.onclick = function (e) { if (e.target === lightbox) closeLightbox(); };
-  }
-  function closeLightbox() {
-    lightbox.hidden = true;
-    lightbox.innerHTML = "";
-    if (!flagModal.hidden) document.body.style.overflow = "hidden"; else document.body.style.overflow = "";
-  }
-
-  /* ---------- رنگ‌های پرچم (نمونه‌گیری از تصویر محلی) ---------- */
-  var PALETTE = [
-    { name: "سبز", hex: "#1f8a3b", rgb: [31, 138, 59] }, { name: "سبز تیره", hex: "#0c5a2a", rgb: [12, 90, 42] },
-    { name: "سفید", hex: "#ffffff", rgb: [255, 255, 255] }, { name: "سرخ", hex: "#d2232a", rgb: [210, 35, 42] },
-    { name: "شرابی", hex: "#7b1e3a", rgb: [123, 30, 58] }, { name: "آبی", hex: "#1f5fb4", rgb: [31, 95, 180] },
-    { name: "آبی روشن", hex: "#7fc4ef", rgb: [127, 196, 239] }, { name: "فیروزه‌ای", hex: "#2aa6a6", rgb: [42, 166, 166] },
-    { name: "زرد", hex: "#f4c430", rgb: [244, 196, 48] }, { name: "نارنجی", hex: "#ef7d22", rgb: [239, 125, 34] },
-    { name: "سیاه", hex: "#111111", rgb: [17, 17, 17] }, { name: "خاکستری", hex: "#8b8b8b", rgb: [139, 139, 139] },
-    { name: "قهوه‌ای", hex: "#7a4a24", rgb: [122, 74, 36] }, { name: "بنفش", hex: "#7a3fa0", rgb: [122, 63, 160] },
-    { name: "صورتی", hex: "#e75480", rgb: [231, 84, 128] }, { name: "کرم", hex: "#e8d8a8", rgb: [232, 216, 168] }
-  ];
-  var colorCache = {};
-  var colorCanvas = null;
-  function sampleFlagColors(iso) {
-    if (colorCache[iso]) return colorCache[iso];
-    colorCache[iso] = new Promise(function (resolve) {
-      var img = new Image();
-      img.onload = function () {
-        try {
-          if (!colorCanvas) colorCanvas = document.createElement("canvas");
-          var w = 48, h = Math.max(24, Math.round(48 * img.height / Math.max(1, img.width)));
-          colorCanvas.width = w; colorCanvas.height = h;
-          var ctx = colorCanvas.getContext("2d", { willReadFrequently: true });
-          ctx.drawImage(img, 0, 0, w, h);
-          var data = ctx.getImageData(0, 0, w, h).data;
-          var counts = {};
-          for (var i = 0; i < data.length; i += 4) {
-            if (data[i + 3] < 128) continue;
-            var best = -1, bestD = 1e9;
-            for (var k = 0; k < PALETTE.length; k++) {
-              var p = PALETTE[k].rgb;
-              var d = (data[i] - p[0]) * (data[i] - p[0]) + (data[i + 1] - p[1]) * (data[i + 1] - p[1]) + (data[i + 2] - p[2]) * (data[i + 2] - p[2]);
-              if (d < bestD) { bestD = d; best = k; }
-            }
-            if (best >= 0) counts[best] = (counts[best] || 0) + 1;
-          }
-          var total = (w * h) || 1;
-          var list = Object.keys(counts).map(function (k) {
-            return { name: PALETTE[k].name, hex: PALETTE[k].hex, share: counts[k] / total };
-          }).sort(function (a, b) { return b.share - a.share; });
-          var top = [];
-          var used = {};
-          for (var j = 0; j < list.length && top.length < 3; j++) {
-            if (list[j].share < 0.055) break;
-            if (used[list[j].name]) continue;
-            used[list[j].name] = 1;
-            top.push({ name: list[j].name, hex: list[j].hex, share: list[j].share });
-          }
-          resolve(top);
-        } catch (e) { resolve([]); }
-      };
-      img.onerror = function () { resolve([]); };
-      img.src = flagUrl(iso);
-    });
-    return colorCache[iso];
-  }
-
-  /* ---------- دانشنامهٔ پرچم ---------- */
-  var flagList = [];
-  function buildFlagList() {
-    flagList = Object.keys(C).map(function (iso) {
-      var c = C[iso];
-      return { iso: iso, fa: c.fa, en: c.en, cont: c.cont, sub: c.sub, norm: normalize(c.fa + " " + c.en + " " + c.iso3 + " " + c.sub + " " + contFa(c.cont)) };
-    }).sort(function (a, b) { return a.fa.localeCompare(b.fa, "fa"); });
-  }
-
-  function renderFlagFamilies() {
-    var wrap = $("#flagFams");
-    wrap.innerHTML = FLAG_FAMILIES.map(function (f) {
-      return '<article class="fam"><div class="fam-top"><h3>' + esc(f.fa) + '</h3><span class="fam-en">' + esc(f.en) + "</span></div>" +
-        '<div class="fam-dots" aria-hidden="true">' + f.colors.map(function (c) { return '<i style="background:' + c + '"></i>'; }).join("") + "</div>" +
-        "<p>" + esc(f.desc) + "</p></article>";
-    }).join("");
-  }
-
-  var flagState = { q: "", cont: "all", shown: 48 };
-  var flagGrid = $("#flagGrid"), flagCount = $("#flagCount"), flagEmpty = $("#flagEmpty"), flagMoreWrap = $("#flagMoreWrap");
-  var flagSearch = $("#flagSearch"), flagSearchClear = $("#flagSearchClear");
-
-  function renderFlagFilters() {
-    var wrap = $("#flagFilters");
-    wrap.innerHTML = "";
-    CONT.forEach(function (ct) {
-      var b = document.createElement("button");
-      b.type = "button";
-      b.className = "fchip" + (flagState.cont === ct.key ? " is-active" : "");
-      b.textContent = ct.fa;
-      b.setAttribute("aria-pressed", flagState.cont === ct.key ? "true" : "false");
-      b.addEventListener("click", function () {
-        flagState.cont = ct.key; flagState.shown = 48;
-        renderFlagFilters(); renderFlagGrid();
-      });
-      wrap.appendChild(b);
-    });
-  }
-
-  function filteredFlags() {
-    var nq = normalize(flagState.q);
-    return flagList.filter(function (f) {
-      if (flagState.cont !== "all" && f.cont !== flagState.cont) return false;
-      if (!nq) return true;
-      return f.norm.indexOf(nq) >= 0;
-    });
-  }
-
-  function renderFlagGrid() {
-    var list = filteredFlags();
-    var slice = list.slice(0, flagState.shown);
-    flagGrid.innerHTML = "";
-    slice.forEach(function (f) {
-      var b = document.createElement("button");
-      b.type = "button";
-      b.className = "flag-card";
-      b.setAttribute("data-iso", f.iso);
-      b.setAttribute("aria-label", "پرچم " + f.fa);
-      b.innerHTML =
-        '<span class="flag-frame"><img src="' + flagUrl(f.iso) + '" alt="پرچم ' + esc(f.fa) + '" loading="lazy" decoding="async" width="160" height="107"></span>' +
-        "<strong>" + esc(f.fa) + "</strong>" +
-        '<span class="fc-meta"><small dir="ltr">' + esc(f.en) + '</small><span class="fc-cont">' + esc(contFa(f.cont)) + "</span></span>";
-      b.addEventListener("click", function () { openFlagModal(f.iso); });
-      flagGrid.appendChild(b);
-    });
-    flagEmpty.hidden = list.length > 0;
-    flagMoreWrap.hidden = list.length <= slice.length;
-    flagCount.textContent = "نمایش " + toFaDigits(slice.length) + " از " + toFaDigits(list.length) + " پرچم";
-  }
-
-  flagSearch.addEventListener("input", function () {
-    flagState.q = flagSearch.value;
-    flagState.shown = 48;
-    flagSearchClear.hidden = !flagState.q;
-    renderFlagGrid();
-  });
-  flagSearchClear.addEventListener("click", function () {
-    flagSearch.value = ""; flagState.q = ""; flagState.shown = 48;
-    flagSearchClear.hidden = true; renderFlagGrid(); flagSearch.focus();
-  });
-  $("#flagMore").addEventListener("click", function () { flagState.shown += 72; renderFlagGrid(); });
-
-  /* ---------- پنجرهٔ جزئیات پرچم ---------- */
-  var flagModal = $("#flagModal");
-  function openFlagModal(iso) {
-    var c = C[iso];
-    if (!c) return;
-    state.flagModalIso = iso;
-    var wikiTitle = "پرچم " + c.fa;
-    flagModal.innerHTML =
-      '<div class="modal" role="dialog" aria-modal="true" aria-label="دانشنامهٔ پرچم ' + esc(c.fa) + '">' +
-        '<div class="modal-box">' +
-          '<button type="button" class="modal-close" aria-label="بستن">×</button>' +
-          '<div class="fm-body">' +
-            '<div class="fm-flag"><img src="' + flagUrl(iso) + '" alt="پرچم ' + esc(c.fa) + '"></div>' +
-            '<div class="fm-head"><div><h3>' + esc(c.fa) + '</h3><span class="fm-en">' + esc(c.en) + " · " + esc(c.iso3) + "</span></div>" +
-              '<div class="fm-tags"><span>' + esc(contFa(c.cont)) + "</span>" + (c.sub ? "<span>" + esc(c.sub) + "</span>" : "") + "</div></div>" +
-            '<div class="fm-facts">' +
-              factHtml("پایتخت", c.cap) + factHtml("جمعیت", fmtNum(c.pop)) + factHtml("مساحت", c.area ? fmtNum(c.area) + " کیلومتر مربع" : "") +
-            "</div>" +
-            '<div class="fm-block"><h4>MEANING / معنی رنگ‌ها و نشانه‌ها</h4><p id="fmNote"></p><div class="fm-colors" id="fmColors"></div></div>' +
-            '<div class="fm-block"><h4>WIKIPEDIA / بیشتر دربارهٔ این کشور</h4><p id="fmWiki" class="is-loading">در حال خواندن از ویکی‌پدیای فارسی…</p></div>' +
-            '<div class="fm-block"><h4>GALLERY / تصاویر ' + esc(c.fa) + '</h4><div class="fm-gallery" id="fmGallery"></div></div>' +
-            '<div class="fm-block"><h4>HISTORY / پرچم‌های تاریخی</h4><div class="fm-gallery is-flags" id="fmFlags"></div></div>' +
-            '<div class="fm-actions">' +
-              '<button type="button" class="btn btn-primary btn-sm" data-act="fly">نمایش روی کره</button>' +
-              '<a class="btn btn-ghost btn-sm" href="https://fa.wikipedia.org/wiki/' + encodeURIComponent(wikiTitle) + '" target="_blank" rel="noopener">صفحهٔ ویکی‌پدیا ↗</a>' +
-            "</div>" +
-          "</div>" +
-        "</div>" +
-      "</div>";
-    flagModal.hidden = false;
-    document.body.style.overflow = "hidden";
-    var box = $(".modal-box", flagModal);
-    $(".modal-close", flagModal).addEventListener("click", closeFlagModal);
-    $(".modal", flagModal).addEventListener("click", function (e) { if (e.target === e.currentTarget) closeFlagModal(); });
-    $('[data-act="fly"]', flagModal).addEventListener("click", function () {
-      var target = iso;
-      closeFlagModal();
-      focusCountry(target);
-    });
-
-    var noteEl2 = $("#fmNote", flagModal), colorsEl = $("#fmColors", flagModal);
-    var curated = FLAG_NOTES[iso];
-    noteEl2.textContent = curated || "رنگ‌ها و نشانه‌های این پرچم را می‌توانی در بخش «بیشتر دربارهٔ این پرچم» بخوانی.";
-    sampleFlagColors(iso).then(function (cols) {
-      if (state.flagModalIso !== iso) return;
-      if (cols.length) {
-        colorsEl.innerHTML = cols.map(function (col) {
-          return '<span><i style="background:' + col.hex + '"></i>' + esc(col.name) + " · " + toFaDigits(Math.round(col.share * 100)) + "٪</span>";
-        }).join("");
-        if (!curated) {
-          var names = cols.map(function (x) { return x.name; });
-          var join = names.length > 1 ? names.slice(0, -1).join("، ") + " و " + names[names.length - 1] : names[0];
-          noteEl2.textContent = "بیشترین رنگ‌های پرچم " + c.fa + ": " + join + ". برای خواندن معنی دقیق رنگ‌ها و نشانه‌ها بخش «بیشتر دربارهٔ این پرچم» را ببین.";
-        }
-      }
-    });
-
-    var wikiEl = $("#fmWiki", flagModal);
-    fetchWiki("fa", wikiTitle).then(function (res) {
-      if (state.flagModalIso !== iso) return;
-      if (res && res.text) {
-        wikiEl.textContent = shortText(res.text, 1400);
-        wikiEl.classList.remove("is-loading");
-      } else {
-        return fetchWiki("fa", c.fa).then(function (r2) {
-          if (state.flagModalIso !== iso) return;
-          if (r2 && r2.text) {
-            wikiEl.textContent = shortText(r2.text, 1400);
-          } else {
-            wikiEl.textContent = "متن ویکی‌پدیا در دسترس نیست. با اینترنت دوباره امتحان کن یا معنی رنگ‌ها را از بخش بالا بخوان.";
-          }
-          wikiEl.classList.remove("is-loading");
-        });
-      }
-    });
-
-    // تصاویر کشور (طبیعت، تاریخ، هنر، مردم) از ویکی‌پدیای انگلیسی
-    var fmGal = $("#fmGallery", flagModal);
-    for (var gi = 0; gi < 4; gi++) { var gsk = document.createElement("div"); gsk.className = "cpage-skel"; fmGal.appendChild(gsk); }
-    fetchMediaList(c.en).then(function (items) {
-      if (state.flagModalIso !== iso) return;
-      var good = items.filter(function (it) {
-        if (it.type !== "image") return false;
-        var t = (it.title || "").toLowerCase();
-        if (/flag|emblem|coat|map|location|orthographic|logo|seal|insignia|signature/i.test(t)) return false;
-        return true;
-      }).slice(0, 6);
-      fmGal.innerHTML = "";
-      if (!good.length) { fmGal.innerHTML = '<p class="cpage-empty">تصویری یافت نشد.</p>'; return; }
-      good.forEach(function (it) {
-        var src = mediaSrc(it);
-        var full = mediaFull(it);
-        var cap = (it.caption && it.caption.text) ? it.caption.text : cleanTitle(it.title);
-        var btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "cpage-shot";
-        btn.setAttribute("aria-label", "بزرگ کردن تصویر: " + cap);
-        btn.innerHTML = '<img src="' + esc(src) + '" alt="' + esc(cap) + '" loading="lazy" decoding="async"><span>' + esc(cap) + '</span>';
-        btn.addEventListener("click", function () { openLightbox(full || src, cap); });
-        fmGal.appendChild(btn);
-      });
-    });
-
-    // پرچم‌های تاریخی
-    var fmFlags = $("#fmFlags", flagModal);
-    var flSk = document.createElement("p"); flSk.className = "cpage-loading"; flSk.textContent = "در حال بارگذاری پرچم‌های تاریخی…"; fmFlags.appendChild(flSk);
-    fetchMediaList("Flag of " + c.en).then(function (items) {
-      if (state.flagModalIso !== iso) return;
-      var flags = items.filter(function (it) {
-        if (it.type !== "image") return false;
-        var t = (it.title || "").toLowerCase();
-        var cap = (it.caption && it.caption.text) ? it.caption.text : "";
-        if (!/flag/i.test(t) && !/flag/i.test(cap)) return false;
-        return true;
-      });
-      if (flags.length > 1) flags = flags.slice(1);
-      fmFlags.innerHTML = "";
-      if (!flags.length) { fmFlags.innerHTML = '<p class="cpage-empty">پرچم تاریخی یافت نشد.</p>'; return; }
-      flags.slice(0, 24).forEach(function (it) {
-        var src = mediaSrc(it);
-        var full = mediaFull(it);
-        var cap = (it.caption && it.caption.text) ? it.caption.text : cleanTitle(it.title);
-        var btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "cpage-flagshot";
-        btn.setAttribute("aria-label", "بزرگ کردن پرچم: " + cap);
-        btn.innerHTML = '<img src="' + esc(src) + '" alt="' + esc(cap) + '" loading="lazy" decoding="async"><span>' + esc(cap) + '</span>';
-        btn.addEventListener("click", function () { openLightbox(full || src, cap); });
-        fmFlags.appendChild(btn);
-      });
-    });
-    if (box) box.scrollTop = 0;
-  }
-  function closeFlagModal() {
-    if (flagModal.hidden) return;
-    flagModal.hidden = true;
-    flagModal.innerHTML = "";
-    state.flagModalIso = null;
-    if (lightbox.hidden) document.body.style.overflow = "";
-  }
-
-  /* ---------- کلید Escape ---------- */
-  document.addEventListener("keydown", function (e) {
-    if (e.key !== "Escape") return;
-    if (!lightbox.hidden) closeLightbox();
-    else if (!flagModal.hidden) closeFlagModal();
-    else if (countryPageEl) closeCountryPage();
-    else if (!sheet.hidden) closeSheet(true);
-    else if (menu.classList.contains("open")) { menu.classList.remove("open"); menuBtn.setAttribute("aria-expanded", "false"); }
-  });
-
-  /* ---------- منو، نوار پیشرفت ---------- */
-  var menuBtn = $("#menuBtn"), menu = $("#menu");
-  menuBtn.addEventListener("click", function () {
-    var open = menu.classList.toggle("open");
-    menuBtn.setAttribute("aria-expanded", open ? "true" : "false");
-  });
-  $$("a", menu).forEach(function (a) {
-    a.addEventListener("click", function () { menu.classList.remove("open"); menuBtn.setAttribute("aria-expanded", "false"); });
-  });
-
-  var bar = $(".progress i");
-  function onScroll() {
-    var h = document.documentElement;
-    var max = h.scrollHeight - h.clientHeight;
-    var p = max > 0 ? h.scrollTop / max : 0;
-    if (bar) bar.style.transform = "scaleX(" + p + ")";
-  }
-  window.addEventListener("scroll", onScroll, { passive: true });
-  onScroll();
-
-  /* ---------- راه‌اندازی ---------- */
-  function boot() {
-    buildLayerBar();
-    buildSearchIndex();
-    buildFlagList();
-    renderFlagFamilies();
-    renderFlagFilters();
-    renderFlagGrid();
-    renderRecordTabs();
-    renderRecordList();
-    setLayer("natural");
-
-    var loading = $("#stageLoading"), fallback = $("#stageFallback");
-    var stageHint = $("#stageHint");
-
-    if (!window.GeoGlobe || !window.THREE || !window.topojson) {
-      loading.classList.add("is-hidden");
-      fallback.hidden = false;
-      return;
-    }
-
-    window.GeoGlobe.init({
-      canvas: $("#globeCanvas"),
-      stage: stage,
-      onSelect: function (info) { handleSelect(info); },
-      onHover: function (info, x, y) { showTooltip(info, x, y); },
-      onReady: function () {
-        state.globeReady = true;
-        loading.classList.add("is-hidden");
-        window.GeoGlobe.setLayer(state.layer);
-        window.GeoGlobe.setBorders(state.bordersOn);
-        window.GeoGlobe.setAutoRotate(state.autoRotate);
-      }
-    }).catch(function () {
-      loading.classList.add("is-hidden");
-      fallback.hidden = false;
-    });
-
-    if (stageHint) {
-      var hideHint = function () { stageHint.classList.add("is-hidden"); };
-      stage.addEventListener("pointerdown", hideHint, { once: true });
-      stage.addEventListener("wheel", hideHint, { once: true, passive: true });
-    }
-  }
-
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
-  else boot();
-
-  /* ---------- Service Worker (PWA) ---------- */
-  if ("serviceWorker" in navigator && location.protocol === "https:") {
-    window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js").catch(function () {});
-    });
-  }
-
-  /* برای بازی و بخش‌های دیگر */
-  window.GeoApp = { focusCountry: focusCountry, flagUrl: flagUrl, normalize: normalize, toFaDigits: toFaDigits };
-})();
+/* بخش 3 */
+var hist = HIST[iso] || [];
+var histHtml = "";
+if (hist.length) {
+histHtml = '<section class="cpage-block"><h2>قلمروهای تاریخی</h2>' +
+'<p class="cpage-hint">روی هر دوره بزن تا قلمروش روی کرهٔ زمین با رنگ همان دوره نشان داده شود؛ نام دوره، پرچم و تصاویرش را هم پایین کره می‌بینی.</p>' +
+'<div class="cpage-eras">' + hist.map(function (e, i) {
+return '<button type="button" class="era-card" data-era="' + i + '">' +
+(e.fl ? '<img src="' + esc(e.fl) + '" alt="پرچم ' + esc(e.f) + '" loading="lazy">' : '<span class="era-tile" style="background:' + esc(e.c) + '">' + esc(e.f.slice(0, 1)) + '</span>') +
+'<span class="era-txt"><strong>' + esc(e.f) + '</strong><small>' + esc(e.p) + '</small><small class="era-col"><i style="background:' + esc(e.c) + '"></i>رنگ قلمرو</small></span></button>';
+}).join("") + '</div></section>';
+}
+var el = document.createElement("div");
+el.className = "cpage";
+el.innerHTML =
+'<button type="button" class="cpage-close" aria-label="بستن">×</button>' +
+'<div class="cpage-inner">' +
+'<header class="cpage-head">' +
+'<img class="cpage-flag" src="' + flagUrl(iso) + '" alt="پرچم ' + esc(name) + '">' +
+'<div class="cpage-head-text">' +
+'<span class="cpage-kind mono">COUNTRY / کشور</span>' +
+'<h1>' + esc(name) + '</h1>' +
+'<p class="cpage-en mono" dir="ltr">' + esc(c.en) + ' · ' + esc(c.iso3) + '</p>' +
+'<div class="cpage-badges">' + badges.map(function (b) { return "<span>" + esc(b) + "</span>"; }).join("") + '</div>' +
+'</div>' +
+'</header>' +
+'<section class="cpage-block"><h2>مشخصات</h2><div class="cpage-facts">' + facts + '</div></section>' +
+'<section class="cpage-block"><h2>دربارهٔ ' + esc(name) + '</h2><p class="cpage-desc is-loading" id="cpageDesc">در حال خواندن از ویکی‌پدیای فارسی…</p></section>' +
+'<section class="cpage-block"><h2>تصاویر</h2><div class="cpage-gallery" id="cpageGallery"></div></section>' +
+'<section class="cpage-block"><h2>فرهنگ و مردم</h2><div class="cul-grid" id="cpageCulture"><p class="cpage-loading">در حال خواندن فرهنگ، غذاها، جشن‌ها و دین از ویکی‌پدیای فارسی…</p></div></section>' +
+histHtml +
+'<section class="cpage-block"><h2>پرچم‌های تاریخی</h2><div class="cpage-flags" id="cpageFlags"></div></section>' +
+'<div class="cpage-links">' +
+'<a class="btn btn-ghost btn-sm" href="https://fa.wikipedia.org/wiki/' + encodeURIComponent(name) + '" target="_blank" rel="noopener">صفحهٔ ویکی‌پدیا ↗</a>' +
+'<button type="button" class="btn btn-ghost btn-sm" data-act="fly2">پرواز روی کره</button>' +
+'</div>' +
+'</div>';
+document.body.appendChild(el);
+countryPageEl = el;
+document.body.style.overflow = "hidden";
+var gal = el.querySelector("#cpageGallery");
+for (var s = 0; s < 4; s++) { var sk = document.createElement("div"); sk.className = "cpage-skel"; gal.appendChild(sk); }
+var fl = el.querySelector("#cpageFlags");
+var sk2 = document.createElement("p"); sk2.className = "cpage-loading"; sk2.textContent = "در حال بارگذاری پرچم‌های تاریخی…"; fl.appendChild(sk2);
+el.querySelector(".cpage-close").addEventListener("click", closeCountryPage);
+var flyBtn = el.querySelector('[data-act="fly2"]');
+if (flyBtn) flyBtn.addEventListener("click", function () { closeCountryPage(); focusCountry(iso); });
+$$(".era-card", el).forEach(function (b) {
+b.addEventListener("click", function () {
+var idx = +b.getAttribute("data-era");
+closeCountryPage();
+openHistory(iso, idx);
+});
+});
+var token = ++state.sheetToken;
+loadCulture(el, c);
+fetchWiki("fa", name).then(function (res) {
+if (token !== state.sheetToken && countryPageEl !== el) return;
+var p = el.querySelector("#cpageDesc");
+if (!p) return;
+if (res && res.text) { p.textContent = shortText(res.text, 1500); p.classList.remove("is-loading"); }
+else { p.textContent = "متن ویکی‌پدیا در دسترس نیست."; p.classList.remove("is-loading"); }
+});
+fetchMediaList(c.en).then(function (items) {
+if (countryPageEl !== el) return;
+var good = items.filter(function (it) {
+if (it.type !== "image") return false;
+var t = (it.title || "").toLowerCase();
+if (/flag|emblem|coat|map|location|orthographic|logo|seal|insignia|signature/i.test(t)) return false;
+return true;
+}).slice(0, 6);
+gal.innerHTML = "";
+if (!good.length) { gal.innerHTML = '<p class="cpage-empty">تصویری یافت نشد.</p>'; return; }
+good.forEach(function (it) {
+var src = mediaSrc(it);
+var full = mediaFull(it);
+var cap = (it.caption && it.caption.text) ? it.caption.text : cleanTitle(it.title);
+var btn = document.createElement("button");
+btn.type = "button";
+btn.className = "cpage-shot";
+btn.setAttribute("aria-label", "بزرگ کردن تصویر: " + cap);
+btn.innerHTML = '<img src="' + esc(src) + '" alt="' + esc(cap) + '" loading="lazy" decoding="async"><span>' + esc(cap) + '</span>';
+btn.addEventListener("click", function () { openLightbox(full || src, cap); });
+gal.appendChild(btn);
+});
+});
+fetchMediaList("Flag of " + c.en).then(function (items) {
+if (countryPageEl !== el) return;
+var flags = items.filter(function (it) {
+if (it.type !== "image") return false;
+var t = (it.title || "").toLowerCase();
+var cap = (it.caption && it.caption.text) ? it.caption.text : "";
+if (!/flag/i.test(t) && !/flag/i.test(cap)) return false;
+return true;
+});
+if (flags.length > 1) flags = flags.slice(1);
+fl.innerHTML = "";
+if (!flags.length) { fl.innerHTML = '<p class="cpage-empty">پرچم تاریخی یافت نشد.</p>'; return; }
+flags.slice(0, 30).forEach(function (it) {
+var src = mediaSrc(it);
+var full = mediaFull(it);
+var cap = (it.caption && it.caption.text) ? it.caption.text : cleanTitle(it.title);
+var btn = document.createElement("button");
+btn.type = "button";
+btn.className = "cpage-flagshot";
+btn.setAttribute("aria-label", "بزرگ کردن پرچم: " + cap);
+btn.innerHTML = '<img src="' + esc(src) + '" alt="' + esc(cap) + '" loading="lazy" decoding="async"><span>' + esc(cap) + '</span>';
+btn.addEventListener("click", function () { openLightbox(full || src, cap); });
+fl.appendChild(btn);
+});
+});
+}
+function openPin(pin) {
+state.sheetKind = "pin";
+state.sheetToken++;
+var token = state.sheetToken;
+sheetKind.textContent = pin.kind === "city" ? "شهر · CITY" : (pin.kind === "capital" ? "پایتخت · CAPITAL" : "نشانهٔ شاخص · LANDMARK");
+sheetTitle.textContent = pin.fa;
+sheetEn.textContent = pin.en || "";
+sheetFlag.innerHTML = '<div class="sheet-flag is-mono">' + (pin.kind === "city" ? "◉" : "◆") + '</div>';
+sheetBadges.innerHTML = pin.kind === "capital" && pin.country ? "<span>پایتخت " + esc(pin.country) + "</span>" : "";
+sheetFacts.innerHTML = factHtml("مختصات", fmtCoords(pin.lat, pin.lon), true);
+sheetDesc.textContent = pin.desc || "";
+sheetDesc.classList.remove("is-loading");
+sheetGallery.hidden = true;
+sheetGallery.innerHTML = "";
+sheetActions.hidden = true;
+sheetActions.innerHTML = "";
+addWeatherFact(pin.lat, pin.lon, token);
+openSheet();
+}
+function openPoint(lat, lon) {
+state.sheetKind = "point";
+state.sheetToken++;
+var token = state.sheetToken;
+sheetKind.textContent = "نقطهٔ انتخابی · POINT";
+sheetTitle.textContent = lat > 66 ? "ناحیهٔ قطبی شمال" : (lat < -60 ? "ناحیهٔ قطبی جنوب" : "نقطه‌ای روی کرهٔ زمین");
+sheetEn.textContent = "SELECTED POINT";
+sheetFlag.innerHTML = '<div class="sheet-flag is-mono">◎</div>';
+sheetBadges.innerHTML = "";
+sheetFacts.innerHTML = factHtml("مختصات", fmtCoords(lat, lon), true);
+sheetDesc.textContent = "این نقطه روی کره انتخاب شد. برای دیدن پرچم و اطلاعات کشورها روی خشکی‌ها کلیک کن یا از جست‌وجو و دانشنامهٔ پرچم استفاده کن.";
+sheetDesc.classList.remove("is-loading");
+sheetGallery.hidden = true;
+sheetGallery.innerHTML = "";
+sheetActions.hidden = true;
+sheetActions.innerHTML = "";
+addWeatherFact(lat, lon, token);
+openSheet();
+}
+function handleSelect(info) {
+if (!info) { closeSheet(false); return; }
+if (info.type === "country") openCountry(info);
+else if (info.type === "pin") openPin(info.pin);
+else openPoint(info.lat, info.lon);
+}
+var tooltip = $("#tooltip");
+function showTooltip(info, x, y) {
+if (!info || info.type === "point" || !x) { tooltip.hidden = true; return; }
+var rect = stage.getBoundingClientRect();
+var px = x - rect.left, py = y - rect.top;
+px = Math.max(70, Math.min(rect.width - 70, px));
+tooltip.innerHTML = esc(info.fa) + (info.en ? "<small>" + esc(info.en) + "</small>" : "");
+tooltip.style.left = px + "px";
+tooltip.style.top = py + "px";
+tooltip.hidden = false;
+}
+var searchInput = $("#geoSearch"), searchResults = $("#searchResults"), searchClear = $("#searchClear");
+var searchIndex = [];
+var searchFocus = -1, searchHits = [];
+function buildSearchIndex() {
+Object.keys(C).forEach(function (iso) {
+var c = C[iso];
+searchIndex.push({
+type: "country", iso: iso, fa: c.fa, en: c.en,
+norm: normalize(c.fa + " " + c.en + " " + c.iso3 + " " + iso + " پرچم flag"),
+label: "کشور"
+});
+if (c.cap) {
+searchIndex.push({
+type: "capital", iso: iso, fa: c.cap, en: c.capEn || "",
+norm: normalize(c.cap + " " + (c.capEn || "") + " پایتخت " + c.fa + " " + c.en),
+label: "پایتخت"
+});
+}
+});
+(D.CITIES || []).forEach(function (ci) {
+searchIndex.push({
+type: "city", fa: ci.fa, en: ci.en, lat: ci.lat, lon: ci.lon,
+norm: normalize(ci.fa + " " + ci.en + " شهر city"),
+label: "شهر"
+});
+});
+D.PINS.forEach(function (pin) {
+searchIndex.push({ type: "pin", fa: pin.fa, en: pin.en, norm: normalize(pin.fa + " " + pin.en), label: "نشانه", pin: pin });
+});
+D.RECORD_TABS.forEach(function (tab) {
+tab.items.forEach(function (it) {
+var pin = { fa: it.fa, en: it.en, desc: tab.fa + " · " + it.value + " " + tab.unit, lat: it.lat, lon: it.lon };
+searchIndex.push({ type: "pin", fa: it.fa, en: it.en, norm: normalize(it.fa + " " + it.en + " " + tab.fa), label: "رکورد", pin: pin });
+});
+});
+}
+function runSearch(q) {
+var nq = normalize(q);
+if (!nq) return [];
+var starts = [], contains = [];
+searchIndex.forEach(function (item) {
+var idx = item.norm.indexOf(nq);
+if (idx === 0) starts.push(item);
+else if (idx > 0) contains.push(item);
+});
+return starts.concat(contains).slice(0, 10);
+}
+function renderSearch(q) {
+searchHits = runSearch(q);
+searchFocus = -1;
+if (!searchHits.length) {
+searchResults.innerHTML = q.trim() ? '<li class="sr-none">چیزی پیدا نشد</li>' : "";
+searchResults.hidden = !q.trim();
+return;
+}
+searchResults.innerHTML = "";
+searchHits.forEach(function (item, i) {
+var li = document.createElement("li");
+li.setAttribute("role", "option");
+var lead = (item.type === "country" || item.type === "capital")
+? '<img class="sr-flag" src="' + flagUrl(item.iso) + '" alt="" loading="lazy">'
+: '<span class="sr-ico" aria-hidden="true">' + (item.label === "رکورد" ? "★" : (item.type === "city" ? "◉" : "◆")) + "</span>";
+li.innerHTML = lead + '<span class="sr-name">' + esc(item.fa) + '</span><span class="sr-type">' + item.label + "</span>";
+li.addEventListener("mousedown", function (e) { e.preventDefault(); chooseSearch(i); });
+searchResults.appendChild(li);
+});
+searchResults.hidden = false;
+}
+function chooseSearch(i) {
+var item = searchHits[i];
+if (!item) return;
+searchResults.hidden = true;
+searchInput.value = item.fa;
+searchClear.hidden = false;
+searchInput.blur();
+if (item.type === "country") {
+focusCountry(item.iso);
+} else if (item.type === "capital") {
+focusCapital(item.iso);
+} else if (item.type === "city") {
+if (!state.globeReady) return;
+scrollToStage();
+window.GeoGlobe.flyTo(item.lat, item.lon, { zoom: 0.5 });
+window.GeoGlobe.selectPin({ fa: item.fa, en: item.en, desc: "شهر " + item.fa + " روی کرهٔ زمین", lat: item.lat, lon: item.lon, kind: "city" });
+} else if (item.pin) {
+if (!state.globeReady) return;
+scrollToStage();
+window.GeoGlobe.selectPin(item.pin);
+}
+}
+function focusCapital(iso) {
+var c = C[iso];
+if (!c) return;
+var p = CAPS[iso] || [c.lat, c.lon];
+scrollToStage();
+if (state.globeReady && c.ne) {
+window.GeoGlobe.selectCountryByName(c.ne, { fly: false });
+window.GeoGlobe.flyTo(p[0], p[1], { zoom: 0.52 });
+} else if (state.globeReady) {
+window.GeoGlobe.flyTo(p[0], p[1], { zoom: 0.52 });
+openCountry({ type: "country", iso: iso, name: c.en, fa: c.fa, lat: c.lat, lon: c.lon });
+} else {
+openCountry({ type: "country", iso: iso, name: c.en, fa: c.fa, lat: c.lat, lon: c.lon });
+}
+}
+searchInput.addEventListener("input", function () {
+var q = searchInput.value;
+searchClear.hidden = !q;
+renderSearch(q);
+});
+searchInput.addEventListener("keydown", function (e) {
+if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+if (!searchHits.length) return;
+e.preventDefault();
+searchFocus = (searchFocus + (e.key === "ArrowDown" ? 1 : -1) + searchHits.length) % searchHits.length;
+$$("li", searchResults).forEach(function (li, i) { li.classList.toggle("is-focus", i === searchFocus); });
+} else if (e.key === "Enter") {
+e.preventDefault();
+if (searchFocus >= 0) chooseSearch(searchFocus);
+else if (searchHits.length) chooseSearch(0);
+} else if (e.key === "Escape") {
+searchResults.hidden = true;
+searchInput.blur();
+}
+});
+searchInput.addEventListener("focus", function () {
+if (searchInput.value.trim()) renderSearch(searchInput.value);
+});
+searchClear.addEventListener("click", function () {
+searchInput.value = "";
+searchClear.hidden = true;
+searchResults.hidden = true;
+searchHits = [];
+searchInput.focus();
+});
+document.addEventListener("click", function (e) {
+if (!$("#searchBox").contains(e.target)) searchResults.hidden = true;
+});
+function focusCountry(iso, opts) {
+opts = opts || {};
+var c = C[iso];
+if (!c) return;
+if (iso === state.flagModalIso) closeFlagModal();
+scrollToStage();
+if (c.ne && state.globeReady) {
+window.GeoGlobe.selectCountryByName(c.ne, { fly: true });
+} else if (state.globeReady) {
+window.GeoGlobe.flyTo(c.lat, c.lon, { zoom: 0.72 });
+window.GeoGlobe.clearSelection();
+openCountry({ type: "country", iso: iso, name: c.en, fa: c.fa, lat: c.lat, lon: c.lon });
+} else {
+openCountry({ type: "country", iso: iso, name: c.en, fa: c.fa, lat: c.lat, lon: c.lon });
+}
+}
+var btnRotate = $("#btnRotate"), btnReset = $("#btnReset"), btnZoomIn = $("#btnZoomIn"), btnZoomOut = $("#btnZoomOut"), btnLabels = $("#btnLabels");
+btnRotate.addEventListener("click", function () {
+state.autoRotate = !state.autoRotate;
+btnRotate.classList.toggle("is-on", state.autoRotate);
+btnRotate.setAttribute("aria-pressed", state.autoRotate ? "true" : "false");
+if (state.globeReady) window.GeoGlobe.setAutoRotate(state.autoRotate);
+});
