@@ -1,21 +1,32 @@
-/* GeoAtlas — بارگذار برنامه: قطعات را به ترتیب می‌خواند، استایل صفحهٔ کشور را می‌افزاید و اجرا می‌کند */
+/* GeoAtlas — بارگذار برنامه: قطعات را می‌خواند، استایل‌ها و داده‌ها را می‌افزاید و اجرا می‌کند */
 (function () {
   "use strict";
   function read(src) {
     var x = new XMLHttpRequest();
     x.open("GET", src, false);
     x.send(null);
-    if ((x.status >= 200 && x.status < 300) || x.status === 0) return x.responseText;
-    throw new Error("GeoAtlas: " + src + " (" + x.status + ")");
+    if (x.status >= 200 && x.status < 300) return x.responseText;
+    return null;
   }
   try {
-    var css = read("assets/css/country-page.css?v=1");
-    var st = document.createElement("style");
-    st.id = "geoCountryCss";
-    st.textContent = css;
-    document.head.appendChild(st);
-    var code = read("assets/js/app.part1.js?v=8") + read("assets/js/app.part2.js?v=8") + read("assets/js/app.part3.js?v=8");
-    (0, eval)(code);
+    var css = read("assets/css/country-page.css?v=2");
+    if (css) {
+      var st = document.createElement("style");
+      st.id = "geoCountryCss";
+      st.textContent = css;
+      document.head.appendChild(st);
+    }
+    var data = "";
+    ["assets/js/extra-data.js?v=1", "assets/js/econ-data.js?v=1",
+     "assets/js/history-a.js?v=1", "assets/js/history-b.js?v=1",
+     "assets/js/history-c.js?v=1"].forEach(function (u) { var t = read(u); if (t) data += t + "\n"; });
+    var code = "";
+    for (var i = 1; i <= 6; i++) {
+      var part = read("assets/js/app.part" + i + ".js?v=10");
+      if (part == null) break;
+      code += part + "\n";
+    }
+    (0, eval)(data + code);
   } catch (e) {
     if (window.console && console.error) console.error(e);
   }
