@@ -1,19 +1,23 @@
 /* GeoAtlas — Service Worker (کش پوستهٔ برنامه + آفلاین) */
-const CACHE_NAME = "geoatlas-shell-v11";
+const CACHE_NAME = "geoatlas-shell-v12";
 const RUNTIME = "geoatlas-runtime-v1";
 const SHELL = [
   "./",
   "index.html",
   "favicon.svg",
   "manifest.webmanifest",
-  "assets/css/style.css?v=5",
+  "assets/css/style.css?v=8",
+  "assets/css/country-page.css?v=1",
   "assets/js/geo-data.js?v=1",
-  "assets/js/country-data.js?v=1",
+  "assets/js/country-data.js?v=2",
   "assets/js/flag-data.js?v=1",
-  "assets/js/globe.js?v=5",
-  "assets/js/app.js?v=5",
+  "assets/js/globe.js?v=7",
+  "assets/js/app.js?v=8",
+  "assets/js/app.part1.js?v=8",
+  "assets/js/app.part2.js?v=8",
+  "assets/js/app.part3.js?v=8",
   "assets/js/game.js?v=3",
-  "assets/js/geoquiz.js?v=3",
+  "assets/js/geoquiz.js?v=4",
   "assets/js/sfx.js?v=1",
   "assets/vendor/three.min.js",
   "assets/vendor/topojson-client.min.js",
@@ -58,17 +62,18 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // منابع محلی: کش-اول، سپس شبکه و به‌روزرسانی کش
+  // منابع محلی: شبکه-اول تا نسخه‌های تازه همیشه بارگذاری شوند؛ آفلاین: از کش
   event.respondWith(
-    caches.match(req).then((cached) => {
-      const fetchPromise = fetch(req).then((res) => {
-        if (res && res.ok) {
-          const copy = res.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
-        }
-        return res;
-      }).catch(() => cached);
-      return cached || fetchPromise;
-    })
+    fetch(req, { cache: "no-cache" }).then((res) => {
+      if (res && res.ok) {
+        const copy = res.clone();
+        caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
+      }
+      return res;
+    }).catch(() =>
+      caches.match(req).then((cached) =>
+        cached || (req.mode === "navigate" ? caches.match("index.html") : undefined)
+      )
+    )
   );
 });
