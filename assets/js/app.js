@@ -1,14 +1,14 @@
 /* GeoAtlas — بارگذار برنامه: بستهٔ فشرده (CSS، داده‌ها، کره، برنامه) را موازی می‌خواند، باز می‌کند و اجرا می‌کند */
 (function () {
   "use strict";
-  var N = 11, V = "15";
+  var N = 38, V = "17";
   function txt(u) { return fetch(u).then(function (r) { return r.ok ? r.text() : null; }).catch(function () { return null; }); }
   function fail(e) { if (window.console && console.error) console.error("geo loader", e); }
   var jobs = [];
   for (var i = 0; i < N; i++) jobs.push(txt("assets/js/geo-bundle." + i + ".txt?v=" + V));
   Promise.all(jobs).then(function (parts) {
     var b64 = "";
-    for (var i = 0; i < parts.length; i++) { if (parts[i] == null) throw new Error("bundle part " + i); b64 += parts[i].replace(/\s+/g, ""); }
+    for (var i = 0; i < parts.length; i++) { if (parts[i] == null) throw new Error("bundle part " + i); b64 += parts[i].replace(/[^A-Za-z0-9+/=]/g, ""); }
     var bin = atob(b64), len = bin.length, bytes = new Uint8Array(len);
     for (var k = 0; k < len; k++) bytes[k] = bin.charCodeAt(k);
     var stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"));
