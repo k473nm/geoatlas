@@ -1,33 +1,30 @@
-/* GeoAtlas — بارگذار برنامه: قطعات را می‌خواند، استایل‌ها و داده‌ها را می‌افزاید و اجرا می‌کند */
+/* GeoAtlas — بارگذار برنامه: بستهٔ فشرده (CSS، داده‌ها، کره، برنامه) را موازی می‌خواند، باز می‌کند و اجرا می‌کند */
 (function () {
   "use strict";
-  function read(src) {
-    var x = new XMLHttpRequest();
-    x.open("GET", src, false);
-    x.send(null);
-    if (x.status >= 200 && x.status < 300) return x.responseText;
-    return null;
-  }
-  try {
-    var css = read("assets/css/country-page.css?v=2");
-    if (css) {
-      var st = document.createElement("style");
-      st.id = "geoCountryCss";
-      st.textContent = css;
-      document.head.appendChild(st);
+  var N = 11, V = "15";
+  function txt(u) { return fetch(u).then(function (r) { return r.ok ? r.text() : null; }).catch(function () { return null; }); }
+  function fail(e) { if (window.console && console.error) console.error("geo loader", e); }
+  var jobs = [];
+  for (var i = 0; i < N; i++) jobs.push(txt("assets/js/geo-bundle." + i + ".txt?v=" + V));
+  Promise.all(jobs).then(function (parts) {
+    var b64 = "";
+    for (var i = 0; i < parts.length; i++) { if (parts[i] == null) throw new Error("bundle part " + i); b64 += parts[i].replace(/\s+/g, ""); }
+    var bin = atob(b64), len = bin.length, bytes = new Uint8Array(len);
+    for (var k = 0; k < len; k++) bytes[k] = bin.charCodeAt(k);
+    var stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"));
+    return new Response(stream).text();
+  }).then(function (text) {
+    function sec(name) {
+      var a = text.indexOf("/*@@GEO:" + name + "@@*/");
+      if (a < 0) return "";
+      a = text.indexOf("*/", a + 4) + 2;
+      var b = text.indexOf("/*@@GEO:", a);
+      return text.slice(a, b < 0 ? undefined : b);
     }
-    var data = "";
-    ["assets/js/extra-data.js?v=1", "assets/js/econ-data.js?v=1",
-     "assets/js/history-a.js?v=1", "assets/js/history-b.js?v=1",
-     "assets/js/history-c.js?v=1"].forEach(function (u) { var t = read(u); if (t) data += t + "\n"; });
-    var code = "";
-    for (var i = 1; i <= 6; i++) {
-      var part = read("assets/js/app.part" + i + ".js?v=10");
-      if (part == null) break;
-      code += part + "\n";
-    }
-    (0, eval)(data + code);
-  } catch (e) {
-    if (window.console && console.error) console.error(e);
-  }
+    function style(id, css) { var s = document.createElement("style"); s.id = id; s.textContent = css; document.head.appendChild(s); }
+    style("geoCountryCss", sec("CSS1"));
+    style("geoExtraCss", sec("CSS2"));
+    (0, eval)(sec("GLOBE"));
+    (0, eval)(sec("DATA") + "\n" + sec("APP"));
+  })["catch"](fail);
 })();
