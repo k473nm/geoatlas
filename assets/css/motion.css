@@ -1,0 +1,154 @@
+/* GeoAtlas — motion upgrade: richer, smoother animations (purple / black / white) */
+:root{
+  --ease-out:cubic-bezier(.16,1,.3,1);
+  --ease-bounce:cubic-bezier(.34,1.56,.64,1);
+  --glow:rgba(124,58,237,.22);
+}
+html{scroll-padding-top:84px}
+
+/* ---------- scroll reveal ---------- */
+html.js-anim .reveal{opacity:0;transform:translateY(36px) scale(.985);transition:opacity .9s var(--ease-out),transform .9s var(--ease-out)}
+html.js-anim .reveal.is-visible{opacity:1;transform:none}
+
+/* ---------- hero: soft animated aurora ---------- */
+.hero{position:relative;overflow:hidden;isolation:isolate}
+.hero::before{
+  content:"";position:absolute;inset:-30% -10%;z-index:-1;pointer-events:none;
+  background:
+    radial-gradient(38% 46% at 78% 12%, rgba(168,85,247,.20), transparent 70%),
+    radial-gradient(34% 42% at 14% 78%, rgba(124,58,237,.16), transparent 72%),
+    radial-gradient(26% 30% at 52% 46%, rgba(192,132,252,.12), transparent 70%);
+  filter:blur(6px);
+  animation:auroraDrift 16s ease-in-out infinite alternate;
+  will-change:transform,opacity;
+}
+html[data-theme="dark"] .hero::before{opacity:.85}
+@keyframes auroraDrift{
+  0%{transform:translate3d(-3%,-2%,0) scale(1);opacity:.75}
+  50%{transform:translate3d(2%,2%,0) scale(1.08);opacity:1}
+  100%{transform:translate3d(4%,-1%,0) scale(1.03);opacity:.85}
+}
+
+/* gradient shimmer on the highlighted headline */
+.hero h1 .hl{
+  background:linear-gradient(100deg,var(--green) 0%,var(--lemon) 28%,var(--lemon-ink) 52%,var(--lemon) 76%,var(--green) 100%);
+  background-size:220% 100%;
+  -webkit-background-clip:text;background-clip:text;
+  color:transparent;-webkit-text-fill-color:transparent;
+  animation:gradShift 7s linear infinite;
+}
+@keyframes gradShift{0%{background-position:0% 50%}100%{background-position:200% 50%}}
+
+/* pulsing ring on the eyebrow dot */
+.eyebrow i{border-radius:50%;animation:geoBlink 1.8s ease-in-out infinite,eyebrowRing 2.4s ease-out infinite}
+@keyframes eyebrowRing{
+  0%{box-shadow:0 0 0 0 rgba(168,85,247,.55)}
+  70%,100%{box-shadow:0 0 0 9px rgba(168,85,247,0)}
+}
+
+/* ---------- logo mark ---------- */
+.logo .mark{animation:geoFloat 3s ease-in-out infinite,markGlow 4s ease-in-out infinite}
+@keyframes markGlow{
+  0%,100%{box-shadow:0 0 0 1px var(--hard),0 0 0 0 rgba(168,85,247,.35)}
+  50%{box-shadow:0 0 0 1px var(--hard),0 0 14px 3px rgba(168,85,247,.35)}
+}
+
+/* ---------- buttons ---------- */
+.btn{transition:transform .3s var(--ease-bounce),box-shadow .3s var(--ease-out),background .2s,color .2s,border-color .2s}
+.btn:hover{transform:translateY(-3px)}
+.btn:active{transform:translateY(0) scale(.96)}
+.btn-primary{position:relative;overflow:hidden}
+.btn-primary::after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(115deg,transparent 32%,rgba(255,255,255,.3) 50%,transparent 68%);
+  transform:translateX(-130%);
+  animation:btnSheen 4.2s ease-in-out infinite;
+}
+@keyframes btnSheen{0%,55%{transform:translateX(-130%)}85%,100%{transform:translateX(130%)}}
+
+.icon-btn{transition:transform .3s var(--ease-bounce),background .2s,color .2s,border-color .2s}
+.icon-btn:hover{transform:translateY(-2px) rotate(-8deg)}
+#themeBtn:hover{transform:translateY(-2px) rotate(22deg)}
+
+.text-link span{transition:transform .3s var(--ease-bounce)}
+.text-link:hover span{transform:translateX(-7px)}
+
+/* ---------- cards: lift + glow ---------- */
+.layer-card,.guide-card,.fam,.fact,.rt-row,.flag-card,.wht-item,.emp-card,.cmp-side,.ov-chip,.cont-chip{
+  transition:transform .38s var(--ease-out),box-shadow .38s var(--ease-out),border-color .3s ease,background .3s ease;
+}
+.layer-card{position:relative;overflow:hidden}
+.layer-card::after{
+  content:"";position:absolute;top:0;right:0;left:0;height:3px;
+  background:linear-gradient(90deg,var(--green),var(--lemon),var(--green));
+  background-size:200% 100%;
+  transform:scaleX(0);transform-origin:100% 50%;
+  transition:transform .5s var(--ease-out);
+}
+.layer-card:hover::after{transform:scaleX(1);animation:gradShift 2.4s linear infinite}
+.layer-card:hover,.guide-card:hover{transform:translateY(-6px);box-shadow:8px 8px 0 var(--shadow),0 20px 44px var(--glow);border-color:var(--green)}
+.fam:hover,.fact:hover,.wht-item:hover,.emp-card:hover{transform:translateY(-4px);box-shadow:5px 5px 0 var(--shadow),0 14px 30px var(--glow)}
+.flag-card:hover{transform:translateY(-5px) scale(1.02);box-shadow:6px 6px 0 var(--shadow),0 16px 32px var(--glow);border-color:var(--green)}
+.flag-card img{transition:transform .55s var(--ease-out)}
+.flag-card:hover img{transform:scale(1.08) rotate(-1.5deg)}
+.rt-row:hover{transform:translateX(-5px);box-shadow:4px 4px 0 rgba(124,58,237,.28);border-color:var(--green)}
+.cmp-side:hover{transform:translateY(-3px);box-shadow:5px 5px 0 var(--shadow)}
+
+/* layer / guide card icons */
+.lc-icon,.g-ico{transition:transform .45s var(--ease-bounce),color .25s ease,background .25s ease}
+.layer-card:hover .lc-icon{transform:scale(1.18) rotate(-10deg)}
+.guide-card:hover .g-ico{transform:scale(1.15) rotate(8deg)}
+
+/* section heading underline grows into view */
+.section-head h2{position:relative;width:fit-content}
+.section-head h2::after{
+  content:"";position:absolute;right:0;bottom:2px;left:0;height:2px;border-radius:2px;
+  background:linear-gradient(90deg,var(--green),var(--lemon),transparent);
+  transform:scaleX(0);transform-origin:100% 50%;
+  transition:transform .9s var(--ease-out) .15s;
+}
+html.js-anim .reveal.is-visible .section-head h2::after{transform:scaleX(1)}
+
+/* ---------- globe stage overlays ---------- */
+.stage-loading{animation:stageFade 1.4s ease-in-out infinite alternate}
+@keyframes stageFade{from{opacity:.72}to{opacity:1}}
+.spinner{animation:spin .8s linear infinite,spinGlow 1.6s ease-in-out infinite alternate}
+@keyframes spinGlow{from{box-shadow:0 0 0 0 rgba(168,85,247,.0)}to{box-shadow:0 0 14px 2px rgba(168,85,247,.35)}}
+.layer-chip.is-active{animation:chipGlow 2.6s ease-in-out infinite}
+@keyframes chipGlow{0%,100%{box-shadow:0 0 0 0 rgba(168,85,247,0)}50%{box-shadow:0 0 0 3px rgba(168,85,247,.28)}}
+.ctl{transition:transform .25s var(--ease-bounce),background .2s,border-color .2s,color .2s}
+.ctl:hover{transform:scale(1.12)}
+.ctl:active{transform:scale(.92)}
+
+/* ---------- sheet / modal / history ---------- */
+.sheet{animation:sheetUp .42s var(--ease-out) both}
+.modal-box,.cpage,.hist-inner{animation:geoZoomIn .34s var(--ease-bounce) both}
+.sheet-flag,.cpage-flagshot img{transition:transform .4s var(--ease-out)}
+.sheet-flag:hover{transform:scale(1.05) rotate(-1.5deg)}
+
+/* ---------- games ---------- */
+.g-opt{transition:transform .22s var(--ease-out),background .2s,border-color .2s,box-shadow .22s ease}
+.g-opt:hover{transform:translateY(-2px)}
+.g-opt:active{transform:scale(.97)}
+.g-opt.is-correct{animation:correctPop .42s var(--ease-bounce)}
+.g-opt.is-wrong{animation:wrongShake .38s ease}
+@keyframes correctPop{0%{transform:scale(1)}45%{transform:scale(1.05)}100%{transform:scale(1)}}
+@keyframes wrongShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}
+.xp-bar i{transition:width .7s var(--ease-out)}
+
+/* ---------- progress bar glow ---------- */
+.progress i{box-shadow:0 0 10px rgba(124,58,237,.55)}
+
+/* ---------- mobile menu drop ---------- */
+@media(max-width:1080px){
+  .links.open{animation:menuDrop .32s var(--ease-out) both}
+  @keyframes menuDrop{from{opacity:0;transform:translateY(-10px) scale(.98)}to{opacity:1;transform:none}}
+}
+
+/* ---------- reduced motion ---------- */
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation:none !important;transition:none !important;scroll-behavior:auto !important}
+  html.js-anim .reveal{opacity:1 !important;transform:none !important}
+  .hero h1 .hl{-webkit-text-fill-color:var(--lemon-ink);color:var(--lemon-ink);background:none;animation:none}
+  .layer-card:hover,.guide-card:hover,.fam:hover,.fact:hover,.flag-card:hover,.rt-row:hover,.wht-item:hover,.emp-card:hover,.cmp-side:hover,.btn:hover,.icon-btn:hover,.ctl:hover{transform:none !important}
+}
