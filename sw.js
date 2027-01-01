@@ -1,5 +1,5 @@
 /* GeoAtlas — Service Worker (کش پوستهٔ برنامه + آفلاین) */
-const CACHE_NAME = "geoatlas-shell-v24";
+const CACHE_NAME = "geoatlas-shell-v26";
 const RUNTIME = "geoatlas-runtime-v1";
 const SHELL = [
   "./",
@@ -11,6 +11,7 @@ const SHELL = [
   "assets/js/country-data.js?v=2",
   "assets/js/flag-data.js?v=1",
   "assets/js/globe.js?v=19",
+  "assets/js/app.js?v=9",
   "assets/js/app.js?v=19",
   "assets/js/geo-bundle.0.txt?v=19",
   "assets/js/geo-bundle.1.txt?v=19",
@@ -50,6 +51,15 @@ const SHELL = [
   "assets/js/geo-bundle.35.txt?v=19",
   "assets/js/geo-bundle.36.txt?v=19",
   "assets/js/geo-bundle.37.txt?v=19",
+  "assets/js/geo-plus.0.txt?v=22",
+  "assets/js/geo-plus.1.txt?v=22",
+  "assets/js/geo-plus.2.txt?v=22",
+  "assets/js/geo-plus.3.txt?v=22",
+  "assets/js/geo-plus.4.txt?v=22",
+  "assets/js/geo-plus.5.txt?v=22",
+  "assets/js/geo-plus.6.txt?v=22",
+  "assets/js/geo-plus.7.txt?v=22",
+  "assets/js/geo-plus.8.txt?v=22",
   "assets/js/game.js?v=3",
   "assets/js/geoquiz.js?v=4",
   "assets/js/sfx.js?v=1",
