@@ -1,7 +1,7 @@
 /* GeoAtlas — بارگذار برنامه: بستهٔ فشرده (CSS، داده‌ها، کره، برنامه) را موازی می‌خواند، باز می‌کند و اجرا می‌کند */
 (function () {
   "use strict";
-  var N = 38, V = "22";
+  var N = 3, V = "23";
   function txt(u) { return fetch(u).then(function (r) { return r.ok ? r.text() : null; }).catch(function () { return null; }); }
   function fail(e) { if (window.console && console.error) console.error("geo loader", e); }
   var jobs = [];
