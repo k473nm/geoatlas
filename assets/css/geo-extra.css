@@ -55,8 +55,9 @@
 /* خط زمان تاریخ جهان */
 .wht-line { position: relative; margin-top: 18px; padding-right: 18px; border-right: 2px solid rgba(14,165,233,.4); display: grid; gap: 10px; }
 .wht-item { position: relative; display: flex; gap: 12px; align-items: flex-start; text-align: right; width: 100%; border: 1px solid rgba(127,127,127,.2); background: rgba(127,127,127,.05); border-radius: 12px; padding: 10px 12px; cursor: pointer; color: inherit; font-family: inherit; }
-.wht-item::before { content: ""; position: absolute; right: -25px; top: 16px; width: 10px; height: 10px; border-radius: 50%; background: #0ea5e9; box-shadow: 0 0 0 3px rgba(14,165,233,.2); }
-.wht-item:hover { border-color: #0ea5e9; }
+.wht-item::before { content: ""; position: absolute; right: -25px; top: 16px; width: 10px; height: 10px; border-radius: 50%; background: #facc15; box-shadow: 0 0 0 3px rgba(250,204,21,.25); }
+.wht-item { transition: transform .2s, box-shadow .2s, border-color .2s; }
+.wht-item:hover { border-color: #0ea5e9; transform: translateX(-4px); box-shadow: 4px 4px 0 rgba(250,204,21,.35); }
 .wht-year { flex: 0 0 74px; font: 700 13px/1.5 Vazirmatn, sans-serif; color: #0284c7; direction: ltr; text-align: left; }
 [data-theme="dark"] .wht-year { color: #7dd3fc; }
 .wht-txt b { display: block; font-size: 14px; }
@@ -66,7 +67,8 @@
 /* امپراتوری‌ها */
 .emp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; margin-top: 16px; }
 .emp-card { display: flex; gap: 10px; align-items: center; text-align: right; width: 100%; border: 1px solid rgba(127,127,127,.22); background: rgba(127,127,127,.05); border-radius: 12px; padding: 10px 12px; cursor: pointer; color: inherit; font-family: inherit; }
-.emp-card:hover { border-color: #0ea5e9; }
+.emp-card { transition: transform .2s, box-shadow .2s, border-color .2s; }
+.emp-card:hover { border-color: #0ea5e9; transform: translateX(-4px); box-shadow: 4px 4px 0 rgba(250,204,21,.35); }
 .emp-card img { width: 44px; height: 30px; object-fit: cover; border-radius: 4px; flex: 0 0 auto; }
 .emp-card .emp-tile { width: 44px; height: 30px; border-radius: 4px; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 700; flex: 0 0 auto; }
 .emp-card b { display: block; font-size: 13px; }
