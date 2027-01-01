@@ -11,10 +11,20 @@
     document.head.appendChild(l);
   }
   addPurpleCss();
+  function addMotionCss() {
+    if (document.getElementById("geoMotionCss")) return;
+    var l = document.createElement("link");
+    l.id = "geoMotionCss";
+    l.rel = "stylesheet";
+    l.href = "assets/css/motion.css?v=1";
+    document.head.appendChild(l);
+  }
+  addMotionCss();
 
   function txt(u) { return fetch(u).then(function (r) { return r.ok ? r.text() : null; }).catch(function () { return null; }); }
   function fail(e) { if (window.console && console.error) console.error("geo loader", e); }
 
+  /* ---------- تبدیل رنگ به خانوادهٔ مشکی / بنفش / سفید ---------- */
   function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
   function rgb2hsl(r, g, b) {
     r /= 255; g /= 255; b /= 255;
