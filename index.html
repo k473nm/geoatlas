@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GeoAtlas | اطلس تعاملی زمین، پرچم‌ها و جغرافیا</title>
 <meta name="description" content="GeoAtlas؛ اطلس تعاملی جغرافیا با کرهٔ سه‌بعدی زمین، لایه‌های سیاسی، اقلیمی، پستی‌وبلندی، زیستگاه‌ها، اطلاعات کشورها، دانشنامهٔ پرچم و بازی پرچم‌یاب.">
-<meta name="theme-color" content="#f7f7f7" id="metaTheme">
+<meta name="theme-color" content="#f8fafc" id="metaTheme">
 <meta property="og:title" content="GeoAtlas | اطلس تعاملی زمین">
 <meta property="og:description" content="کرهٔ سه‌بعدی زمین را مثل گوگل ارث بزرگ کن، روی کشورها بزن و پرچم‌ها را در دانشنامه و بازی یاد بگیر.">
 <meta property="og:type" content="website">
@@ -25,7 +25,7 @@
   } catch (e) {}
 })();
 </script>
-<link rel="stylesheet" href="assets/css/style.css?v=9">
+<link rel="stylesheet" href="assets/css/style.css?v=11">
 </head>
 <body>
 <a class="skip" href="#main">رفتن به محتوای اصلی</a>
@@ -59,7 +59,7 @@
 </header>
 
 <main id="main">
-  <section class="hero">
+  <section class="hero reveal">
     <div class="wrap">
       <span class="eyebrow mono"><i></i>GEOGRAPHY · 3D EARTH · FLAGS · QUIZ</span>
       <h1>زمین را در دست بگیر،<br><span class="hl">از هر زاویه که بخواهی.</span></h1>
@@ -79,7 +79,7 @@
     </div>
   </section>
 
-  <section class="section" id="globe">
+  <section class="section reveal" id="globe">
     <div class="wrap">
       <div class="section-head">
         <span class="mono section-no">01 / EARTH</span>
@@ -139,7 +139,7 @@
     </div>
   </section>
 
-  <section class="section section-line" id="maps">
+  <section class="section section-line reveal" id="maps">
     <div class="wrap">
       <div class="section-head">
         <span class="mono section-no">02 / LAYERS</span>
@@ -193,7 +193,7 @@
     </div>
   </section>
 
-  <section class="section section-line" id="flags">
+  <section class="section section-line reveal" id="flags">
     <div class="wrap">
       <div class="section-head">
         <span class="mono section-no">03 / FLAGS</span>
@@ -216,7 +216,7 @@
     </div>
   </section>
 
-  <section class="section section-line" id="game">
+  <section class="section section-line reveal" id="game">
     <div class="wrap">
       <div class="section-head">
         <span class="mono section-no">04 / GAME</span>
@@ -241,7 +241,7 @@
     </div>
   </section>
 
-  <section class="section section-line" id="geoquiz">
+  <section class="section section-line reveal" id="geoquiz">
     <div class="wrap">
       <div class="section-head">
         <span class="mono section-no">05 / GEO QUIZ</span>
@@ -266,7 +266,7 @@
     </div>
   </section>
 
-  <section class="section section-line" id="records">
+  <section class="section section-line reveal" id="records">
     <div class="wrap">
       <div class="section-head">
         <span class="mono section-no">06 / RECORDS</span>
@@ -278,7 +278,7 @@
     </div>
   </section>
 
-  <section class="section section-line" id="guide">
+  <section class="section section-line reveal" id="guide">
     <div class="wrap">
       <div class="section-head">
         <span class="mono section-no">07 / GUIDE</span>
@@ -344,9 +344,26 @@
 <script src="assets/vendor/three.min.js"></script>
 <script src="assets/vendor/topojson-client.min.js"></script>
 <script src="assets/js/globe.js?v=8"></script>
-<script src="assets/js/app.js?v=9"></script>
+<script src="assets/js/app.js?v=10"></script>
 <script src="assets/js/game.js?v=3"></script>
 <script src="assets/js/geoquiz.js?v=4"></script>
 <script src="assets/js/sfx.js?v=1"></script>
+<script>
+(function () {
+  try {
+    document.documentElement.classList.add('js-anim');
+    if (!('IntersectionObserver' in window)) {
+      document.querySelectorAll('.reveal').forEach(function (el) { el.classList.add('is-visible'); });
+      return;
+    }
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting) { e.target.classList.add('is-visible'); io.unobserve(e.target); }
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -50px 0px' });
+    document.querySelectorAll('.reveal').forEach(function (el) { io.observe(el); });
+  } catch (err) {}
+})();
+</script>
 </body>
 </html>
