@@ -1,24 +1,24 @@
 /* GeoAtlas — استایل اصلی (الهام‌گرفته از هویت سایت شخصی k473nm) + حالت تاریک */
 :root{
-  --bg:#f7f7f7; --ink:#000; --ink-soft:#333; --muted:#5c5c5c; --card:#fefefe; --card-2:#f1f1f1;
-  --line:#dbdbdb; --hard:#000; --hl:#f0fff0; --shadow:#000;
-  --solid:#000; --solid-ink:#ffffff; --green:#00d603; --green-ink:#009902; --cyan:#2bf8f8; --magenta:#ff2eff;
-  --red:#bd2b22;
-  --topbar-bg:rgba(247,247,247,.9); --about-bg:#000; --about-ink:#f2f2f2; --about-muted:#c9c9c9;
-  --flag-well:#ececec; --input-bg:#fefefe;
-  --stage:#05070a; --stage-ink:#e8eee9; --stage-muted:#8b9a90;
+  --bg:#f8fafc; --ink:#0f172a; --ink-soft:#334155; --muted:#64748b; --card:#ffffff; --card-2:#f1f5f9;
+  --line:#e2e8f0; --hard:#cbd5e1; --hl:#ecfeff; --shadow:#cbd5e1;
+  --solid:#0f172a; --solid-ink:#ffffff; --green:#0ea5a4; --green-ink:#0d9488; --cyan:#06b6d4; --magenta:#d946ef;
+  --red:#ef4444;
+  --topbar-bg:rgba(248,250,252,.88); --about-bg:#0f172a; --about-ink:#f1f5f9; --about-muted:#cbd5e1;
+  --flag-well:#f1f5f9; --input-bg:#ffffff;
+  --stage:#020617; --stage-ink:#e2e8f0; --stage-muted:#94a3b8;
   --mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
   --sans:'Vazirmatn',system-ui,Tahoma,sans-serif;
   --maxw:1120px;
-  --radius:14px;
+  --radius:16px;
   color-scheme:light;
 }
 html[data-theme="dark"]{
-  --bg:#07090b; --ink:#e9efe9; --ink-soft:#b9c5bd; --muted:#8f9c94; --card:#0f1418; --card-2:#0a0e11;
-  --line:#1f2924; --hard:#314038; --hl:#10241a; --shadow:#0d6b23;
-  --solid:#00d603; --solid-ink:#031007; --green-ink:#4bf266; --red:#ff6b60;
-  --topbar-bg:rgba(7,9,11,.86); --about-bg:#0c1c12; --about-ink:#eaf5ec; --about-muted:#b8c9bc;
-  --flag-well:#0b1013; --input-bg:#0f1418;
+  --bg:#020617; --ink:#f1f5f9; --ink-soft:#cbd5e1; --muted:#94a3b8; --card:#0f172a; --card-2:#020617;
+  --line:#1e293b; --hard:#334155; --hl:#0c1a2e; --shadow:#000;
+  --solid:#0ea5a4; --solid-ink:#020617; --green-ink:#2dd4bf; --red:#f87171;
+  --topbar-bg:rgba(2,6,23,.88); --about-bg:#0f172a; --about-ink:#f1f5f9; --about-muted:#cbd5e1;
+  --flag-well:#0f172a; --input-bg:#0f172a;
   color-scheme:dark;
 }
 *{box-sizing:border-box;margin:0;padding:0}
@@ -121,17 +121,17 @@ img{max-width:100%}
 @media(max-width:640px){.section{padding:52px 0}}
 
 /* ============ stage (globe) ============ */
-.stage{position:relative;height:min(78vh, 740px);min-height:540px;background:radial-gradient(circle at 50% 45%, #0b131c 0%, #05070a 62%, #030405 100%);border:1px solid #000;border-radius:var(--radius);overflow:hidden;box-shadow:8px 8px 0 var(--shadow);isolation:isolate;direction:ltr}
+.stage{position:relative;height:min(78vh, 740px);min-height:540px;background:radial-gradient(circle at 50% 45%, #0b1220 0%, #020617 62%, #010409 100%);border:1px solid #000;border-radius:var(--radius);overflow:hidden;box-shadow:8px 8px 0 var(--shadow);isolation:isolate;direction:ltr}
 html[data-theme="dark"] .stage{border-color:var(--hard)}
 .stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
 .stage canvas:active{cursor:grabbing}
 .stage button{cursor:pointer}
 
-.stage-loading{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:12px;color:var(--stage-ink);font-size:.9rem;background:#05070a;z-index:30;direction:rtl;transition:opacity .4s}
+.stage-loading{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:12px;color:var(--stage-ink);font-size:.9rem;background:#020617;z-index:30;direction:rtl;transition:opacity .4s}
 .stage-loading.is-hidden{opacity:0;pointer-events:none}
 .spinner{width:18px;height:18px;border:2px solid rgba(255,255,255,.2);border-top-color:var(--green);border-radius:50%;animation:spin .8s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
-.stage-fallback{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:var(--stage-ink);text-align:center;padding:24px;background:#05070a;z-index:29;direction:rtl}
+.stage-fallback{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:var(--stage-ink);text-align:center;padding:24px;background:#020617;z-index:29;direction:rtl}
 .stage-fallback strong{font-size:1.05rem}
 .stage-fallback span{color:var(--stage-muted);max-width:420px;font-size:.9rem}
 .stage-fallback[hidden]{display:none}
@@ -493,12 +493,40 @@ html[data-theme="dark"] .about-box{border:1px solid var(--hard)}
 @keyframes confettiFall{0%{transform:translateY(-20px) rotate(0);opacity:1}100%{transform:translateY(110vh) rotate(720deg);opacity:0}}
 .confetti{position:fixed;inset:0;pointer-events:none;z-index:200;overflow:hidden}
 .confetti i{position:absolute;top:-20px;width:10px;height:14px;border-radius:2px;animation:confettiFall 1.6s ease-in forwards}
+/* ============ entry animations ============ */
+@keyframes geoFadeUp { from { opacity:0; transform: translateY(24px); } to { opacity:1; transform:none; } }
+@keyframes geoFadeIn { from { opacity:0; } to { opacity:1; } }
+html.js-anim .reveal { opacity:0; transform: translateY(24px); transition: opacity .6s ease, transform .6s ease; }
+html.js-anim .reveal.is-visible { opacity:1; transform:none; }
+.hero h1 { animation: geoFadeUp .7s cubic-bezier(.2,.8,.2,1) .05s both; }
+.hero .lead { animation: geoFadeUp .7s cubic-bezier(.2,.8,.2,1) .18s both; }
+.hero-actions { animation: geoFadeUp .7s cubic-bezier(.2,.8,.2,1) .3s both; }
+.hero-stats { animation: geoFadeUp .7s cubic-bezier(.2,.8,.2,1) .42s both; }
+.section-head { animation: geoFadeUp .6s cubic-bezier(.2,.8,.2,1) both; }
+.layer-card, .guide-card, .fam, .xp-card, .game-board { animation: geoFadeUp .55s cubic-bezier(.2,.8,.2,1) both; }
+.layer-card:nth-child(2), .guide-card:nth-child(2) { animation-delay: .08s; }
+.layer-card:nth-child(3), .guide-card:nth-child(3) { animation-delay: .16s; }
+.layer-card:nth-child(4), .guide-card:nth-child(4) { animation-delay: .24s; }
+.layer-card:nth-child(5) { animation-delay: .32s; }
+.layer-card:nth-child(6) { animation-delay: .4s; }
+.flag-card { animation: geoFadeUp .45s cubic-bezier(.2,.8,.2,1) both; }
+.flag-card:nth-child(2n) { animation-delay: .05s; }
+.flag-card:nth-child(3n) { animation-delay: .1s; }
+.record-list li, .wht-item, .emp-card { animation: geoFadeUp .45s cubic-bezier(.2,.8,.2,1) both; }
+.record-list li:nth-child(2), .wht-item:nth-child(2), .emp-card:nth-child(2) { animation-delay: .05s; }
+.record-list li:nth-child(3), .wht-item:nth-child(3), .emp-card:nth-child(3) { animation-delay: .1s; }
+.stage-note { animation: geoFadeIn .6s ease .6s both; }
+.about-box { animation: geoFadeUp .6s cubic-bezier(.2,.8,.2,1) both; }
+
 @media(prefers-reduced-motion:reduce){
   *{scroll-behavior:auto !important}
   .btn,.layer-card,.flag-card,.shot img{transition:none}
   .sheet,.modal-box,.g-visual img{animation:none}
   .confetti{display:none}
+  html.js-anim .reveal { opacity:1 !important; transform:none !important; transition:none !important; }
+  .hero h1,.hero .lead,.hero-actions,.hero-stats,.section-head,.layer-card,.guide-card,.fam,.xp-card,.game-board,.flag-card,.record-list li,.wht-item,.emp-card,.stage-note,.about-box { animation:none !important; }
 }
+
 
 /* برچسب‌های روی کره */
 .globe-labels{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:6}

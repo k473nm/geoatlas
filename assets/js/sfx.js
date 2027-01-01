@@ -24,7 +24,7 @@
   function confetti() {
     if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     var wrap = document.createElement("div"); wrap.className = "confetti";
-    var colors = ["#00d603", "#2bf8f8", "#ff2eff", "#f4c430", "#ef7d22"];
+    var colors = ["#0ea5a4", "#06b6d4", "#d946ef", "#f59e0b", "#ef4444"];
     for (var i = 0; i < 60; i++) {
       var p = document.createElement("i");
       p.style.left = (Math.random() * 100) + "vw";
