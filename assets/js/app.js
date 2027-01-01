@@ -1,7 +1,7 @@
 /* GeoAtlas — بارگذار برنامه: بستهٔ فشرده (CSS، داده‌ها، کره، برنامه) + بستهٔ افزونه‌ها را موازی می‌خواند، باز می‌کند و اجرا می‌کند */
 (function () {
   "use strict";
-  var N = 38, V = "19", PN = 9, PV = "21";
+  var N = 38, V = "19", PN = 9, PV = "22";
   function txt(u) { return fetch(u).then(function (r) { return r.ok ? r.text() : null; }).catch(function () { return null; }); }
   function fail(e) { if (window.console && console.error) console.error("geo loader", e); }
   function gunzipB64(b64) {
