@@ -82,13 +82,14 @@ img{max-width:100%}
 .btn[disabled]{opacity:.5;cursor:not-allowed;transform:none}
 .text-link{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:.88rem;padding:0;color:var(--ink)}
 .text-link span{display:inline-block;transition:transform .2s}
+.text-link span{color:var(--lemon-ink)}
 .text-link:hover span{transform:translateX(-5px)}
 .text-link:hover{color:var(--green-ink)}
 
 /* hero */
 .hero{padding:72px 0 40px;border-bottom:1px solid var(--line)}
 .eyebrow{display:inline-flex;align-items:center;gap:10px;font-size:11px;color:var(--muted);text-transform:uppercase}
-.eyebrow i{width:8px;height:8px;background:var(--green);display:inline-block}
+.eyebrow i{width:8px;height:8px;background:var(--lemon);display:inline-block;animation:geoBlink 1.8s ease-in-out infinite}
 .hero h1{font-size:clamp(2.1rem, 5.6vw, 4.2rem);font-weight:900;line-height:1.22;margin:18px 0 18px;letter-spacing:-.01em}
 .hero h1 .hl{color:var(--lemon-ink);position:relative}
 .hero .lead{max-width:660px;color:var(--ink-soft);font-size:1.05rem;margin-bottom:28px}
@@ -252,7 +253,8 @@ html[data-theme="dark"] .stage{border-color:var(--hard)}
 .layer-card:hover{transform:translate(-3px,-3px);box-shadow:6px 6px 0 var(--shadow)}
 .layer-card.is-active{box-shadow:6px 6px 0 var(--green)}
 .lc-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
-.lc-icon{width:42px;height:42px;border-radius:12px;background:var(--solid);color:var(--solid-ink);display:inline-flex;align-items:center;justify-content:center;font-size:1.2rem}
+.lc-icon{width:42px;height:42px;border-radius:12px;background:var(--solid);color:var(--lemon);display:inline-flex;align-items:center;justify-content:center;font-size:1.2rem;transition:transform .25s ease, color .25s ease}
+.layer-card:hover .lc-icon{transform:rotate(-8deg) scale(1.08)}
 .lc-no{font-size:11px;color:var(--muted);letter-spacing:.1em}
 .layer-card h3{font-size:1.12rem;font-weight:800}
 .lc-en{font-size:10px;color:var(--muted);letter-spacing:.12em}
@@ -368,6 +370,7 @@ html[data-theme="dark"] .stage{border-color:var(--hard)}
 .xp-card{background:var(--card);border:1px solid var(--hard);border-radius:var(--radius);padding:20px;box-shadow:6px 6px 0 var(--shadow);position:sticky;top:84px}
 .xp-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .xp-top .mono{font-size:9.5px;color:var(--muted);letter-spacing:.1em}
+#xpRankIcon,#gqXpRankIcon{color:var(--lemon-ink);font-size:1.1rem;animation:geoBlink 2s ease-in-out infinite}
 .xp-rank{font-size:1.35rem;font-weight:900;line-height:1.5;margin:4px 0 2px}
 .xp-rank small{font-family:var(--mono);font-size:.62rem;font-weight:500;color:var(--muted);letter-spacing:.06em;margin-inline-start:6px}
 .xp-num{font-family:var(--mono);font-size:.86rem;color:var(--green-ink);font-weight:600;direction:ltr;text-align:right}
@@ -387,7 +390,8 @@ html[data-theme="dark"] .stage{border-color:var(--hard)}
 .level-tab.is-active{background:var(--solid);color:var(--solid-ink);box-shadow:3px 3px 0 var(--green)}
 
 .g-start,.g-end{text-align:center;padding:18px 6px;display:flex;flex-direction:column;align-items:center;gap:10px;flex:1;justify-content:center}
-.g-ico{width:70px;height:70px;border-radius:20px;background:var(--solid);color:var(--solid-ink);display:inline-flex;align-items:center;justify-content:center;font-size:2rem;box-shadow:5px 5px 0 var(--green)}
+.g-ico{width:70px;height:70px;border-radius:20px;background:var(--solid);color:var(--lemon);display:inline-flex;align-items:center;justify-content:center;font-size:2rem;box-shadow:5px 5px 0 var(--green);animation:geoPulse 2.4s ease-in-out infinite}
+@keyframes geoPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
 .g-start h3,.g-end h3{font-size:1.45rem;font-weight:900;line-height:1.5;margin-top:6px}
 .g-start p,.g-end p{font-size:.88rem;color:var(--ink-soft);max-width:480px;line-height:1.9}
 .g-levelinfo{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:4px 0 8px}
@@ -494,8 +498,11 @@ html[data-theme="dark"] .about-box{border:1px solid var(--hard)}
 .confetti{position:fixed;inset:0;pointer-events:none;z-index:200;overflow:hidden}
 .confetti i{position:absolute;top:-20px;width:10px;height:14px;border-radius:2px;animation:confettiFall 1.6s ease-in forwards}
 /* ============ entry animations ============ */
+.utility, .topbar { animation: geoFadeIn .5s ease both; }
 @keyframes geoFadeUp { from { opacity:0; transform: translateY(24px); } to { opacity:1; transform:none; } }
 @keyframes geoFadeIn { from { opacity:0; } to { opacity:1; } }
+@keyframes geoBlink{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.55;transform:scale(.75)}}
+@keyframes geoFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
 html.js-anim .reveal { opacity:0; transform: translateY(24px); transition: opacity .6s ease, transform .6s ease; }
 html.js-anim .reveal.is-visible { opacity:1; transform:none; }
 .hero h1 { animation: geoFadeUp .7s cubic-bezier(.2,.8,.2,1) .05s both; }
@@ -517,14 +524,30 @@ html.js-anim .reveal.is-visible { opacity:1; transform:none; }
 .record-list li:nth-child(3), .wht-item:nth-child(3), .emp-card:nth-child(3) { animation-delay: .1s; }
 .stage-note { animation: geoFadeIn .6s ease .6s both; }
 .about-box { animation: geoFadeUp .6s cubic-bezier(.2,.8,.2,1) both; }
+.hero-stats li { animation: geoFadeUp .5s cubic-bezier(.2,.8,.2,1) both; }
+.hero-stats li:nth-child(1){animation-delay:.42s}
+.hero-stats li:nth-child(2){animation-delay:.48s}
+.hero-stats li:nth-child(3){animation-delay:.54s}
+.hero-stats li:nth-child(4){animation-delay:.6s}
+.hero-stats li:nth-child(5){animation-delay:.66s}
+.eyebrow { animation: geoFadeUp .6s cubic-bezier(.2,.8,.2,1) .02s both; }
+.fam { animation: geoFadeUp .5s cubic-bezier(.2,.8,.2,1) both; }
+.fam:nth-child(2){animation-delay:.08s}
+.fam:nth-child(3){animation-delay:.16s}
+.record-list li { animation: geoFadeUp .45s cubic-bezier(.2,.8,.2,1) both; }
+.wht-item, .emp-card { animation: geoFadeUp .45s cubic-bezier(.2,.8,.2,1) both; }
+.footer { animation: geoFadeIn .8s ease .2s both; }
+.g-ico { animation: geoPulse 2.4s ease-in-out infinite, geoFadeUp .5s ease both; }
+.logo .mark { animation: geoFloat 3s ease-in-out infinite; }
 
 @media(prefers-reduced-motion:reduce){
   *{scroll-behavior:auto !important}
   .btn,.layer-card,.flag-card,.shot img{transition:none}
-  .sheet,.modal-box,.g-visual img{animation:none}
+  .sheet,.modal-box,.g-visual img,.spinner,.shot-skeleton{animation:none}
   .confetti{display:none}
   html.js-anim .reveal { opacity:1 !important; transform:none !important; transition:none !important; }
-  .hero h1,.hero .lead,.hero-actions,.hero-stats,.section-head,.layer-card,.guide-card,.fam,.xp-card,.game-board,.flag-card,.record-list li,.wht-item,.emp-card,.stage-note,.about-box { animation:none !important; }
+  .hero h1,.hero .lead,.hero-actions,.hero-stats,.hero-stats li,.section-head,.layer-card,.guide-card,.fam,.xp-card,.game-board,.flag-card,.record-list li,.wht-item,.emp-card,.stage-note,.about-box,.utility,.topbar,.eyebrow,.footer,.g-ico,.logo .mark,.eyebrow i,#xpRankIcon,#gqXpRankIcon { animation:none !important; }
+  .lc-icon,.g-ico { transition:none !important; }
 }
 
 
