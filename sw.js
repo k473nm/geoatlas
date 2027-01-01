@@ -1,12 +1,12 @@
 /* GeoAtlas — Service Worker (کش پوستهٔ برنامه + آفلاین) */
-const CACHE_NAME = "geoatlas-shell-v24";
+const CACHE_NAME = "geoatlas-shell-v25";
 const RUNTIME = "geoatlas-runtime-v1";
 const SHELL = [
   "./",
   "index.html",
   "favicon.svg",
   "manifest.webmanifest",
-  "assets/css/style.css?v=9",
+  "assets/css/style.css?v=14",
   "assets/js/geo-data.js?v=1",
   "assets/js/country-data.js?v=2",
   "assets/js/flag-data.js?v=1",
